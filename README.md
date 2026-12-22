@@ -39,9 +39,7 @@ Just [open the demo](https://ttomohisa.github.io/htmlapps-restock-list/). No ins
 
 ### Use the standalone file
 
-1. Download or clone this repository.
-2. Open `dist/index.html` in a current Chromium-based browser, Firefox, or Safari.
-3. Your regular items, states, history, and settings stay in that browser profile.
+Download the readable standalone HTML from [GitHub Releases](https://github.com/ttomohisa/htmlapps-restock-list/releases) and open it in your browser. If you clone the repository, open `restock-list.html` directly, or use `dist/index.html` after building. Your list stays in that browser profile. To move existing data to a different browser, origin, or local file, export a JSON backup first.
 
 ### Rebuild the single HTML file
 
@@ -57,7 +55,11 @@ The generated files are written to `dist/`. After building, copy `dist/index.htm
 
 ## Usage
 
-Use **EN / JA** in the header to switch languages without resetting your list or store filter. The adjacent Help button opens localized instructions. JSON import replaces current data; if you select another backup while a read is pending, only the latest selection may finish. A failed import leaves your current valid data unchanged.
+On a wide screen, the shopping list and Regulars sit side by side: mark milk **Low** on the right and it appears on the left. Purchase history sits below the shopping list. On a phone, switch between **Buy**, **Regulars**, and **History** using the bottom tabs.
+
+Type a one-off item in the shopping field and press **Enter** or **Add**. To enter a store or category by hand, choose **Add with details**. **Tab** moves between controls. In the item field, use the arrow keys to highlight a suggestion and **Enter** to choose it.
+
+Use **EN / JA** in the header to switch languages without resetting your list or store filter. The **?** button opens localized instructions. Close Help with **Esc**, **×**, or a click outside. Expand **About this app** at the end for the version, MIT license and UTC build time. JSON import replaces current data; if you select another backup while a read is pending, only the latest selection may finish. A failed import leaves your current valid data unchanged.
 
 Choose a store, then **Copy visible list** to copy only the displayed items. Plain-text copying also works from a local HTML file when your browser allows it. A failed copy shows a message; your shopping data is unchanged. **Share link** still includes every store regardless of the filter.
 
@@ -96,11 +98,13 @@ On narrow screens, the desktop summary metrics are hidden and the app switches t
 - **Regulars**
 - **History**
 
-Regular-item rows stay compact so the item name, three-state control, and edit action remain easy to scan on a phone.
+Regular-item names wrap rather than disappearing behind an ellipsis. On the narrowest screens, the three state buttons sit on a second line with room to tap.
 
 ![Restock List mobile screenshot](assets/screenshot-mobile-en.png)
 
 ## Publish with GitHub Pages
+
+Maintainers: see the [release checklist](docs/RELEASING.md) for merge, tagging, release assets and deployment checks.
 
 The repository includes a workflow that builds the standalone HTML and deploys `dist/` to GitHub Pages.
 
@@ -117,7 +121,7 @@ Each deployment runs the repository checks, rebuilds the standalone HTML, verifi
 .
 ├─ src/index.template.html       # Editable application source
 ├─ app.config.json               # App metadata and build settings
-├─ dependencies.json             # Pinned embedded dependencies (none in v1.0.0)
+├─ dependencies.json             # Pinned embedded dependencies (none)
 ├─ build-standalone.bat          # Windows build entry point
 ├─ build-standalone.ps1          # Standalone HTML builder
 ├─ scripts/                      # Repository/build verification scripts
@@ -149,7 +153,7 @@ Current stable Chromium-based browsers, Firefox, and Safari are the primary targ
 
 ## Dependencies
 
-Restock List v1.0.0 has **no third-party runtime dependencies**. The app uses browser-native APIs such as `localStorage`, `CompressionStream` / `DecompressionStream` when available, Blob URLs, and the Web Share / Clipboard APIs.
+Restock List has **no third-party runtime dependencies**. The app uses browser-native APIs such as `localStorage`, `CompressionStream` / `DecompressionStream` when available, Blob URLs, and the Web Share / Clipboard APIs.
 
 See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for details.
 

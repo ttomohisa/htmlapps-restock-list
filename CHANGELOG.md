@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.0
+
+- Start with the shopping list rather than an introductory Hero. On wide screens, regulars sit alongside shopping and history; on phones, the existing three tabs remain. Keep the desktop privacy badge in its original position.
+- Match the Browser Kitty header, language/help controls and desktop footer. Help ends with the version, offline MIT license and actual UTC build time. The Japanese title follows the Browser Kitty catalogue: 買い足しリスト.
+- Improve narrow-screen tap targets, wrapping item names and store-filter layout. Keep keyboard focus after stock/purchase actions and expose the selected stock state, filter and active item suggestion to assistive technology.
+- Preserve the existing local storage keys, JSON backups, share-link formats and both standalone HTML variants. No runtime dependencies added.
+
 ## 1.0.2
 
 - Lock background page scrolling while native modal dialogs are open, preserving inner scrolling and native close behavior. Add root/body modal-state regressions and bilingual Help guidance.

@@ -1,9 +1,9 @@
 {
   "$schema": "./schemas/app-config.schema.json",
   "name": "Restock List",
-  "nameJa": "Restock List",
+  "nameJa": "買い足しリスト",
   "slug": "restock-list",
-  "version": "1.0.2",
+  "version": "1.1.0",
   "description": "A local-first shopping list that turns regular items into a lightweight restock workflow.",
   "descriptionJa": "定番品を「ある・少ない・ない」で管理する、完全ローカル処理のシンプルな買い物リストです。",
   "defaultLanguage": "auto",

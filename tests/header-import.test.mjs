@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { readFileSync } from 'node:fs';
 import { html, app, item } from './helpers/app.mjs';
 
 const backup = name => JSON.stringify({ items: [item(name, 'Market')], history: [], settings: { defaultStore: name, sampleDataVisible: false } });
@@ -37,8 +38,13 @@ for (const language of ['ja', 'en']) test(`header names the language target and 
   assert.equal(a.saved.get('restock-list:data'), saved);
 });
 
-test('initialized version comes from the single 1.0.2 patch metadata', () => {
-  assert.equal(app().node('#versionBadge').textContent, 'v1.0.2');
+test('version follows app metadata in Help and the desktop footer, not the header', () => {
+  const { version } = JSON.parse(readFileSync(new URL('../app.config.json', import.meta.url), 'utf8'));
+  const a = app();
+  assert.equal(a.node('#buildVersion').textContent, version);
+  assert.equal(a.node('#footerVersion').textContent, `v${version}`);
+  const header = html.match(/<header\b[\s\S]*?<\/header>/)[0];
+  assert.doesNotMatch(header, /id="(?:versionBadge|buildVersion|footerVersion)"/);
 });
 
 for (const language of ['ja', 'en']) test(`Help remains localized and opens/closes the native dialog in ${language}`, () => {

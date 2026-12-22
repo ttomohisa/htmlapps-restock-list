@@ -2,7 +2,7 @@
 
 ## 1. Product identity
 
-- **Name:** Restock List
+- **Name:** Restock List / 買い足しリスト
 - **Purpose:** Build a shopping list from regular household items without requiring inventory counts.
 - **Primary users:** People who repeatedly buy the same groceries and household supplies but do not want a full pantry/inventory system.
 - **Release artifacts:** `dist/index.html` and `dist/index.self-extract.html`
@@ -57,7 +57,7 @@ The app is intentionally local-first, account-free, and useful as a single HTML 
 - Switch Japanese and English without reloading. Show the target as EN / JA, with localized target aria-label and title: 英語に切り替え / Switch to Japanese. Preserve the exact privacy badge 完全ローカル処理 / Fully local processing.
 - Use the template's light-only visual system and `#16624F` accent.
 - Use the template mobile bottom-page pattern with three phone tabs: Buy, Regulars, History.
-- Desktop keeps all three sections visible in normal flow.
+- On wide desktops, show the shopping list above purchase history on the left and regular items on the right. From 601–999px, all three sections remain stacked in one scroll. At 600px and below, keep the three existing mobile pages.
 
 ## 5. Data and privacy
 
@@ -99,10 +99,15 @@ Regular status values are `stocked`, `low`, and `out`. One-off shopping items us
 - Three bottom tabs are persistent on smartphones and switch real mobile pages.
 - Desktop shows every section in one scroll.
 - Every icon-only control has an accessible name and title where appropriate.
+- Header: retain the app’s green shopping-bag mark. Use the same 17px desktop / 15px phone title treatment in both languages, with the language target next to Help. Do not include a version badge in the header.
+- Retain the desktop local-processing badge on the right below the header; keep the mobile header, first shopping view and fixed bottom tabs uncluttered. No forced tour or marketing Hero.
+- Desktop footer: show version and MIT License at left and the repository link at right. Hide the footer on phones.
+- Show the native Help dialog in the current language; ×, Esc and a pointer click on the backdrop close it. The final native disclosure shows the app version, MIT license and the UTC timestamp embedded by the builder, not the page-open time. The text and license work offline.
+- At 320px the title and store selector must fit, long names must wrap, and the regular state buttons may take a second line. Selected states and filters are indicated to assistive technology. Keep visible focus through repeated list actions.
 - Focus indicators are visible.
 - Motion respects `prefers-reduced-motion`.
 - Purchase and delete actions that are safely reversible should use Toast + Undo where implemented.
-- Irreversible history clearing, reset, and destructive replacement use `AppConfirm`.
+- Irreversible history clearing and reset use `AppConfirm`. The backup picker is labeled as a replacement operation.
 - Dialogs restore or preserve sane keyboard navigation.
 - Native modal dialogs lock background page scrolling while preserving their own inner scrolling. Closing the last modal restores normal page scrolling.
 
@@ -146,7 +151,7 @@ Current stable Chromium, Firefox, and Safari on desktop and mobile. Direct `file
 - A superseded JSON import cannot overwrite a newer successful or pending import, replace newer error/Undo feedback, close a reopened dialog, or clear a newer picker selection. A failed latest import preserves existing valid data.
 - Header language targets, privacy wording, and Help title/controls localize in both languages without resetting shopping data or the store filter.
 - Clearing mixed sample/user data preserves added and changed items and actual purchase history after reload. Repeating clear with no active sample banner is harmless; legacy missing fields must not broaden sample matching.
-- Japanese and English both fit at 360px width.
+- Japanese and English both fit at 320px width.
 - The mobile bottom navigation switches the three workflow pages rather than merely scrolling to them.
 - Outside-wheel scrolling must not move the page behind an open modal at narrow or short viewports; inner dialog content remains scrollable and closing restores page scrolling.
 
@@ -158,4 +163,5 @@ The upper-right help dialog explains:
 - purchase-history recording and deletion,
 - local-only privacy behavior,
 - visible-list plain-text copying and all-store fragment-based sharing,
-- browser-storage loss risk, JSON replacement, and latest-selected-file import behavior.
+- browser-storage loss risk, JSON replacement, and latest-selected-file import behavior,
+- app version, license and generated build UTC.

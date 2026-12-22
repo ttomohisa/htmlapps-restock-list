@@ -1,4 +1,4 @@
-# Restock List
+# 買い足しリスト（Restock List）
 
 [![GitHub Pages](https://github.com/ttomohisa/htmlapps-restock-list/actions/workflows/deploy-pages.yml/badge.svg)](https://github.com/ttomohisa/htmlapps-restock-list/actions/workflows/deploy-pages.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
@@ -40,9 +40,7 @@ GitHub Pages から最初のHTMLを読み込んだ後、定番管理、購入履
 
 ### 単一HTMLを使う
 
-1. このリポジトリをダウンロードまたはcloneします。
-2. `dist/index.html` を最新のChromium系ブラウザー、Firefox、Safariで開きます。
-3. 定番、状態、購入履歴、設定はそのブラウザープロファイル内に保存されます。
+[GitHub Releases](https://github.com/ttomohisa/htmlapps-restock-list/releases) から通常版のHTMLをダウンロードし、ブラウザーで開きます。リポジトリをcloneした場合は `restock-list.html`、ビルドした場合は `dist/index.html` を開けます。定番や履歴は使っているブラウザーに保存されます。別のブラウザー・サイト・ローカルファイルに移す前に、JSONでバックアップしてください。
 
 ### 単一HTMLを再ビルドする
 
@@ -56,7 +54,11 @@ build-standalone.bat
 
 ## 使い方
 
-ヘッダーの **EN / JA** で言語を切り替えても、リストや店の絞り込みは変わりません。隣のヘルプボタンから使い方を確認できます。JSONの読み込みは現在のデータを置き換えます。読み込み中に別のバックアップを選んだ場合は、最後に選んだものだけを読み込みます。失敗した場合は現在の有効なデータを保ちます。
+幅の広い画面では、左に「今回買う」と購入履歴、右に「定番」が並びます。たとえば右で牛乳を「少ない」にすると、左の買い物リストにすぐ反映されます。スマホでは下部の「買う」「定番」「履歴」で画面を切り替えます。
+
+今回だけ必要な品は入力欄に名前を入れて Enter または「追加」で登録できます。店やカテゴリも指定する場合は「詳細を指定して追加」を使います。Tab で操作を移動でき、品名の入力候補は上下キーと Enter で選べます。
+
+ヘッダーの **EN / JA** で言語を切り替えても、リストや店の絞り込みは変わりません。「？」で「使い方と注意事項」を開き、×・Esc・ダイアログの外側で閉じられます。末尾の「アプリ情報」を展開すると、バージョン、MITライセンス、実際の生成日時（UTC）を確認できます。JSONの読み込みは現在のデータを置き換えます。読み込み中に別のバックアップを選んだ場合は、最後に選んだものだけを読み込みます。失敗した場合は現在の有効なデータを保ちます。
 
 店で絞り込み、「表示中をコピー」を押すと、その時点で見えている品だけをコピーできます。ブラウザーが許可する場合はローカルHTMLでも使えます。失敗時はメッセージを表示し、買い物データは変更しません。「共有リンク」は引き続き、絞り込みに関係なくすべての店を含みます。
 
@@ -93,17 +95,19 @@ build-standalone.bat
 
 ## スマホ表示
 
-狭い画面では上部の集計カードを非表示にし、下部を3タブに切り替えます。
+狭い画面では上部の件数表示を非表示にし、下部を3タブに切り替えます。
 
 - **買う**
 - **定番**
 - **履歴**
 
-定番一覧は、品名・3状態ボタン・編集操作をできるだけ1行に収め、一覧性を優先しています。
+長い品名は省略せず折り返します。特に狭い画面では状態ボタンを品名の下に並べ、文字の読みやすさと押しやすさを保ちます。
 
 ![Restock List mobile screenshot](assets/screenshot-mobile.png)
 
 ## GitHub Pages で公開する
+
+メンテナー向け：[公開手順](docs/RELEASING.md)に、マージ後のタグ・配布ファイル・公開先の確認方法をまとめています。
 
 このリポジトリには、単一HTMLをビルドして `dist/` をGitHub Pagesへ公開するworkflowが含まれています。
 
@@ -120,7 +124,7 @@ build-standalone.bat
 .
 ├─ src/index.template.html       # 編集するアプリ本体
 ├─ app.config.json               # アプリ情報とビルド設定
-├─ dependencies.json             # 内包依存（v1.0.0 は0件）
+├─ dependencies.json             # 内包依存（0件）
 ├─ build-standalone.bat          # Windows向けビルド入口
 ├─ build-standalone.ps1          # 単一HTMLビルダー
 ├─ scripts/                      # リポジトリ / ビルド検証
@@ -154,7 +158,7 @@ GitHub Pages版では最初のHTML取得だけは必要ですが、買い物デ�
 
 ## 依存関係
 
-Restock List v1.0.0 は**サードパーティ製ランタイム依存 0**です。`localStorage`、利用可能な場合の `CompressionStream` / `DecompressionStream`、Blob URL、Web Share / Clipboard APIなど、ブラウザー標準APIを利用します。
+Restock List は**サードパーティ製ランタイム依存 0**です。`localStorage`、利用可能な場合の `CompressionStream` / `DecompressionStream`、Blob URL、Web Share / Clipboard APIなど、ブラウザー標準APIを利用します。
 
 詳細は [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) を参照してください。
 
