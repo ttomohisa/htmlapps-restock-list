@@ -20,8 +20,8 @@ The app is intentionally local-first, account-free, and useful as a single HTML 
 1. Open the page locally or from static hosting.
 2. Review regular items.
 3. Tap **Low** or **Out** for anything running down at home.
-4. Open **To buy now** on a phone and check items while shopping.
-5. A checked regular item returns to **In stock** and creates a purchase-history entry.
+4. In **To buy now**, check items as you shop. If a store doesn't have an item, skip it there and optionally try a different store without changing its usual store.
+5. A checked regular item returns to **In stock** and creates a purchase-history entry for the store where it was bought. Use **Buy again** on a past purchase to add it for this trip only.
 6. Export a JSON backup when needed, or create a share link containing only the current shopping list in the URL fragment when running from an http/https page.
 
 ## 4. Functional requirements
@@ -29,28 +29,32 @@ The app is intentionally local-first, account-free, and useful as a single HTML 
 - Maintain regular items with name, category, store, and one of three states: `stocked`, `low`, `out`.
 - Support one-off shopping items that do not remain in the regular master.
 - Automatically collect Low, Out, and one-off items in the shopping view.
-- Group shopping items by raw store identity and regular items by category.
-- Filter the shopping view with a labeled native selector: All stores, Unassigned, and named stores. Named stores include those currently stocked; display labels never determine filter identity.
+- Group active shopping rows by their current shopping store's raw identity and regular items by category.
+- Filter the shopping view with a labeled native selector: All stores, Unassigned, and named stores. Named stores include regular stores even if their items are stocked, plus any temporary destination or skipped store. Display labels never determine filter identity.
 - Keep the selected filter for the current page session across purchases, Undo, edits, language changes, and tab navigation. Do not persist it in localStorage or backups.
 - Keep a selected store visible even when its last shopping item disappears; show a store-specific empty state with a Show all stores action.
-- Keep global summary counts and shared links scoped to all stores. While filtering, label sharing as Share all stores and show the scope beside the selector.
+- Keep global summary counts and shared links scoped to all stores, including skipped items. Use a share icon with a localized accessible name and title: **Share link** / **共有リンク**, or **Share all stores** / **すべての店を共有** while filtering. Keep the scope beside the selector.
 - Reset the filter on reload, successful full JSON replacement, sample clearing, and reset; invalid imports leave it intact.
-- Provide a localized **Copy visible list** button beside the store selector. Copy only the visible Low, Out, and one-off items, using the current display language, raw-store group identity, and the same store/item ordering as the shopping view.
-- Copy plain text as store headings followed by `- item` lines, separated by blank lines between groups. Preserve Unicode and literal HTML-looking text. Temporarily disable copying while its clipboard operation is pending. Disable copying when the filtered view is empty, including after its last purchase; Undo restores availability.
+- Provide a localized **Copy visible list** button beside the store selector. Copy only actionable rows in the current view, not the rows in **Skipped at this store**; use the current display language, current shopping stores, and the same store/item ordering as the active rows.
+- Copy plain text as store headings followed by `- item` lines, separated by blank lines between groups. Preserve Unicode and literal HTML-looking text. Temporarily disable copying while its clipboard operation is pending. Disable copying when the filtered view has no actionable rows, including after its last purchase or skip; Undo restores availability.
 - Capture the text at click time. Later filter, language, or item changes must not change an in-flight copy snapshot. Copying never changes data, settings, history, or persistence. Delayed feedback must not replace a newer action’s Undo toast.
 - Use the asynchronous clipboard API when available, with a local selection fallback. Handle unavailable APIs, rejection, false results, and exceptions with truthful localized feedback; always remove temporary selection elements and restore focus without stealing a newer focus target.
-- Keep existing native sharing and all-store URL payload behavior unchanged. Local `file://` pages may copy visible plain text even though URL sharing remains unavailable.
+- Keep native sharing and the all-store URL payload format unchanged. Share each needed item once, including skipped items, with its name, original store assignment and category; omit local skip markers and temporary destinations. Local `file://` pages may copy visible plain text even though URL sharing remains unavailable.
+- Provide **Out at this store** / **この店では品切れ** on shopping rows with an assigned store; do not offer it in the unassigned group. Mark that store for the current item without changing household stock or purchase history.
+- Put skipped rows under **Skipped at this store** / **品切れで保留**. A store filter limits this section to its own skipped rows; the all-store view groups each mark at the store where the item was skipped. A rerouted item can be actionable at its new destination and still have skipped rows at other stores.
+- From a skipped row, **Restore** / **リストに戻す** clears that mark and returns the item to the corresponding store's active list. **Try another store** / **別の店で買う** opens a store dialog with reusable suggestions and free text. Cancel or invalid input must not change routing. Use a different, nonblank store, or choose a previously skipped store to try it again. Changing the shopping destination does not change the item's original store or the active filter.
 - Mark shopping items purchased with one tap.
 - Purchase action must be reversible through the reusable Undo toast.
-- Record purchase timestamp, item ID/name, and store locally.
+- Record purchase timestamp, item ID/name, and the actual shopping store locally. Purchase clears the item's pending route; Undo restores the previous route.
 - Provide status filters in the regular-items view.
 - Provide lightweight built-in product suggestions while typing a one-off item, and prefer matching existing regular items where applicable.
 - Category and store fields accept free text and allow previously used values to be reopened and selected again.
 - Provide JSON export with a user-editable filename labeled バックアップのファイル名 / Backup filename for assistive technology and JSON import that replaces the current dataset.
 - Only the latest selected JSON file may replace data or report an import result. Ignore older delayed reads and failures, preserving newer data, filters, dialog state, and Undo feedback. Clear the file picker synchronously so the same file can be selected again; cancelled selection does not replace data.
 - Provide per-entry purchase-history deletion, plus destructive history-clear and reset confirmations with `AppConfirm`.
+- Provide **Buy again** / **もう一度買う** on history entries. Create a one-off from the stored purchase name and raw store, not mutable regular-item details. Built-in demo history uses its displayed translation and checks both languages for duplicates. Suppress a duplicate of the same normalized name at any store already associated with a currently needed item (its original store, temporary destination, or a skipped store). A stocked regular does not block the action. Buying the one-off does not change a regular item's stock. A new history entry is created only when the one-off is purchased.
 - Show a visible sample-data banner on first launch and remove the banner after the user clears the bundled sample data.
-- Clearing samples removes only records with known bundled IDs and exactly matching content fields; keep user-created items, edited or incomplete seed rows, ID collisions with different content, and actual purchase history even when it references a seed item. Preserve settings except the sample-banner flag. Cancel and a dataset replacement during confirmation must not delete anything.
+- Clearing samples removes only records with known bundled IDs and exactly matching content fields; keep user-created items, edited or incomplete seed rows, ID collisions with different content, and actual purchase history even when it references a seed item. A pending skip or temporary destination also counts as editing a sample item. Preserve settings except the sample-banner flag and routes for removed items. Cancel and a dataset replacement during confirmation must not delete anything.
 - Seed timestamps are relative to the original load and cannot be compared with freshly generated seed dates. Imported records with exact bundled IDs and content are indistinguishable from original samples and are treated as samples; no provenance field or schema migration is added.
 - Provide a share link that embeds the current shopping list after `#list=` only when the app is opened from http/https. Local `file://` opening must not invoke native sharing. No server upload or runtime request is allowed.
 - On opening a valid shared link, show an explicit import banner before adding received items.
@@ -66,6 +70,7 @@ The app is intentionally local-first, account-free, and useful as a single HTML 
 - CSP must retain `connect-src 'none'`.
 - Share links put a compact shopping-list snapshot in the URL fragment. New links use compact arrays + gzip + Base64URL (`#list=2...`); the decoder keeps backward compatibility with the previous uncompressed format. The fragment is not sent by normal HTTP navigation and the app itself performs no request.
 - JSON export/import and clipboard writes happen only after explicit user action. Plain-text copying stays local; pasting it into another app is up to the user.
+- Pending shopping routes and skip marks survive reload and JSON backup/restore, not share-link import. A valid backup that has no routing settings restores without them.
 
 ## 6. Data model
 
@@ -91,6 +96,8 @@ id, itemId, name, store, at
 
 Regular status values are `stocked`, `low`, and `out`. One-off shopping items use `buy` internally and are removed after purchase.
 
+`item.store` remains the original store assignment. Optional `settings.shoppingRoutes` stores a temporary shopping destination and skipped stores for an item while it is needed. The JSON backup remains version 1; legacy backups without this setting are valid. Buying, marking a regular In stock, or deleting an item clears its route; editing its original store also clears it. Reset clears all routes.
+
 ## 7. UX and accessibility
 
 - Mobile-first from 320px upward.
@@ -115,13 +122,13 @@ Regular status values are `stocked`, `low`, and `out`. One-off shopping items us
 
 - Initial UI becomes interactive with no network access.
 - At least 500 regular items and 5,000 history entries should remain practical on a normal current desktop browser.
-- No third-party runtime dependencies are required for v1.0.0.
+- No third-party runtime dependencies.
 
 ## 9. Browser target
 
 Current stable Chromium, Firefox, and Safari on desktop and mobile. Direct `file://` opening is required.
 
-## 10. Non-goals for v1.0.0
+## 10. Non-goals
 
 - Real-time collaboration or account sync.
 - Exact pantry quantities.
@@ -143,6 +150,10 @@ Current stable Chromium, Firefox, and Safari on desktop and mobile. Direct `file
 - Setting a regular item Low/Out adds it to the Buy page immediately.
 - Purchasing a regular item returns it to In stock, records history, and offers Undo.
 - Purchasing a one-off item removes it and records history.
+- A store skip leaves the home status and history unchanged, and persists across reload and a JSON round trip. Invalid or cancelled store changes preserve current data.
+- A temporary store change preserves the original store and current filter; the new store shows an actionable row while previous skips remain visible. Purchasing records the temporary store; Undo restores the pending route. Repeated actions don't leave a route on a stocked or removed row.
+- An icon-only share button has a localized accessible name in both scopes. The link includes skipped items at their original stores, but does not include route metadata; visible-list text uses the current shopping store and excludes skipped rows.
+- **Buy again** restores the recorded name and store into a one-off, won't duplicate a matching needed item at the same shop, and doesn't alter history or regular stock when adding. Checking off that one-off records a new purchase without changing regular stock.
 - Store filters distinguish blank, named, translated, HTML-special, and reserved-label store names without changing item data.
 - Purchasing or deleting the last item in a filtered store keeps its empty view; Undo restores the item under the same filter.
 - Visible-list copying respects exact named/unassigned store filters and translated-name collisions, and remains a click-time snapshot if a clipboard fallback is delayed.
@@ -160,7 +171,8 @@ Current stable Chromium, Firefox, and Safari on desktop and mobile. Direct `file
 The upper-right help dialog explains:
 
 - the three-state regular-item workflow,
-- purchase-history recording and deletion,
+- store skips and buying at another store without changing household stock,
+- purchase-history recording, buying again and deletion,
 - local-only privacy behavior,
 - visible-list plain-text copying and all-store fragment-based sharing,
 - browser-storage loss risk, JSON replacement, and latest-selected-file import behavior,

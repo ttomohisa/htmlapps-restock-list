@@ -55,11 +55,14 @@ jobs:
         run: |
           $stem = "htmlapps-restock-list-$env:TAG"
           New-Item -ItemType Directory bundle, upload | Out-Null
+          New-Item -ItemType Directory bundle/assets, bundle/docs | Out-Null
           $html = @('index.html','index.self-extract.html')
           foreach ($name in ($html + @('dependency-manifest.json','self-extract-manifest.json'))) {
             Copy-Item "dist/$name" bundle/
           }
-          Copy-Item README.md,README.ja.md,LICENSE,THIRD_PARTY_NOTICES.md,CHANGELOG.md,dependencies.json bundle/
+          Copy-Item README.md,README.ja.md,CONTRIBUTING.md,LICENSE,THIRD_PARTY_NOTICES.md,CHANGELOG.md,dependencies.json bundle/
+          Copy-Item assets/screenshot.png,assets/screenshot-en.png,assets/screenshot-mobile.png,assets/screenshot-mobile-en.png bundle/assets/
+          Copy-Item docs/RELEASING.md bundle/docs/
           Copy-Item dist/index.html "upload/$stem.html"
           Copy-Item dist/index.self-extract.html "upload/$stem.self-extract.html"
           function Get-Sha256([string]$File) {

@@ -135,6 +135,21 @@
     .history-day:last-child { border-bottom:0; }
     .history-date { padding:10px 18px 8px; color:var(--muted); font-size:11px; font-weight:800; }
     .history-entry { display:grid; grid-template-columns:minmax(0,1fr) auto auto; align-items:center; gap:10px; padding:8px 18px; }
+    .buy-row-actions,.history-row-actions { display:flex; align-items:center; gap:2px; }
+    .shop-elsewhere { width:min(460px,calc(100% - 28px)); }
+    .shop-elsewhere-context { margin:0 0 14px; overflow-wrap:anywhere; font-weight:650; }
+    #alternativeStore { margin-top:5px; }
+    #alternativeStoreHint { margin:7px 0 0; color:var(--muted); font-size:12px; }
+    .hold-note { margin:0; padding:12px 16px; color:var(--muted); font-size:13px; }
+    .skipped-details { border-top:1px solid var(--line); }
+    .skipped-details > summary { padding:10px 16px; min-height:44px; color:var(--muted); font-size:13px; font-weight:650; cursor:pointer; }
+    .skipped-details > summary:hover { color:var(--accent); }
+    .skipped-count { margin-inline-start:7px; font-variant-numeric:tabular-nums; }
+    .skipped-row { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:4px 10px; padding:5px 16px; border-bottom:1px solid var(--line); }
+    .skipped-row:last-child { border-bottom:0; }
+    .skipped-row-actions { display:flex; align-items:center; gap:4px; }
+    .skipped-row-actions .button { color:var(--accent); }
+    .buy-again { white-space:nowrap; color:var(--accent); }
     .history-entry-main { min-width:0; }
     .history-entry:last-child { padding-bottom:13px; }
     .history-name { font-size:13px; font-weight:700; }
@@ -170,7 +185,8 @@
     .quick-suggest-name { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:700; }
     .quick-suggest-meta { color:var(--muted); font-size:11px; white-space:nowrap; }
     .app-toast { position:fixed; right:18px; bottom:calc(18px + env(safe-area-inset-bottom)); z-index:90; display:flex; align-items:center; gap:12px; max-width:min(420px,calc(100vw - 36px)); padding:10px 12px 10px 14px; border:1px solid var(--line); border-radius:12px; background:var(--surface); box-shadow:var(--shadow-md); opacity:0; transform:translateY(12px); pointer-events:none; transition:opacity .18s ease,transform .18s ease; }
-    .app-toast.show { opacity:1; transform:translateY(0); pointer-events:auto; }
+    .app-toast.show { opacity:1; transform:translateY(0); }
+    .app-toast.show .app-toast-action { pointer-events:auto; }
     .app-toast-message { min-width:0; flex:1; font-size:13px; }
     .app-toast-action { min-height:34px; padding:5px 8px; border:0; border-radius:8px; background:transparent; color:var(--accent); font-weight:800; cursor:pointer; }
     .app-toast-action[hidden] { display:none; }
@@ -267,7 +283,12 @@
       .purchase-target { min-width:44px; min-height:44px; }
       .state-button { min-height:44px; }
       .group-head,.history-date,.history-entry { padding-inline:12px; }
-      .history-entry { gap:6px; }
+      .history-entry { gap:4px; }
+      .history-row-actions { gap:0; }
+      .shop-elsewhere { width:100%; }
+      .skipped-row { padding-inline:10px; }
+      .skipped-row-actions { flex-wrap:wrap; justify-content:flex-start; }
+      #shareButton { color:var(--accent); }
       .hint-banner { align-items:flex-start; flex-direction:column; }
       .form-grid { grid-template-columns:1fr; }
       .form-grid .wide { grid-column:auto; }
@@ -286,6 +307,10 @@
       .regular-row .row-actions { grid-column:2; grid-row:1; }
       .section-head { gap:2px; }
       .section-head .button { font-size:11px; }
+      .history-entry { grid-template-columns:minmax(0,1fr) auto; }
+      .history-row-actions { grid-row:1 / span 2; grid-column:2; }
+      .history-time { grid-row:2; grid-column:1; }
+      .skipped-row { grid-template-columns:1fr; }
     }
     @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important}}
   </style>
@@ -328,7 +353,7 @@
   <section id="buyPage" class="app-mobile-page is-mobile-active section-card" aria-labelledby="buyTitle">
     <div class="section-head">
       <div><h2 id="buyTitle" data-i18n="buyTitle">今回買う</h2></div>
-      <div class="section-actions"><button class="button small" id="shareButton" type="button" data-i18n="share">共有リンク</button><button class="button small" id="openAddButton" type="button" data-i18n="addItem">詳細を指定して追加</button></div>
+      <div class="section-actions"><button class="button small icon-only" id="shareButton" type="button" aria-label="共有リンク" title="共有リンク"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13.5a3.6 3.6 0 0 0 5.2 0l4-4a3.7 3.7 0 0 0-5.2-5.2l-2.1 2.1M14 10.5a3.6 3.6 0 0 0-5.2 0l-4 4a3.7 3.7 0 1 0 5.2 5.2l2.1-2.1"/></svg></button><button class="button small" id="openAddButton" type="button" data-i18n="addItem">詳細を指定して追加</button></div>
     </div>
     <form class="quick-add" id="quickAddForm">
       <label class="sr-only" for="quickAddName" data-i18n="itemName">品名</label><div class="quick-name-wrap"><input class="field" id="quickAddName" maxlength="80" autocomplete="off" data-i18n-placeholder="quickAddPlaceholder" placeholder="例：牛乳、電池" role="combobox" aria-autocomplete="list" aria-controls="quickNameSuggestions" aria-expanded="false"><div class="quick-suggest-menu" id="quickNameSuggestions" role="listbox" aria-label="入力候補" data-i18n-aria-label="itemSuggestions"></div></div>
@@ -342,6 +367,10 @@
       <p class="buy-filter-hint" id="buyFilterHint" data-i18n="filterScopeHint" hidden>件数と共有リンクは、すべての店の買い物リストが対象です。</p>
     </div>
     <div class="list-body" id="buyList"></div>
+    <details id="skippedDetails" class="skipped-details" hidden>
+      <summary id="skippedSummary"><span data-i18n="skippedTitle">品切れで保留</span><span id="skippedCount" class="skipped-count">0</span></summary>
+      <div id="skippedList"></div>
+    </details>
   </section>
 
   <section id="regularPage" class="app-mobile-page section-card" aria-labelledby="regularTitle">
@@ -391,10 +420,13 @@
   <div class="dialog-body help-body">
     <!-- APP:HELP:BEGIN -->
     <h3 data-i18n="helpBasicsTitle">基本操作</h3><ol><li data-i18n="helpStep1">「定番」でよく買う品を登録し、残りが少なくなったら「少ない」、なくなったら「ない」を選びます。</li><li data-i18n="helpStep2">「今回買う」で店を選ぶと、その店の品だけを確認できます。今回だけ必要な品は上の入力欄から追加できます。</li><li data-i18n="helpStep3">買った品にチェックすると履歴に残ります。定番品は「ある」に戻り、今回だけの品はリストから消えます。直後なら「元に戻す」で取り消せます。</li></ol>
-    <p data-i18n="helpSampleClear">サンプルのクリアは、元のサンプルとID・内容が一致する品と初期履歴だけを削除します。追加・変更した品と実際の購入履歴は残ります。</p>
+    <p data-i18n="helpSampleClear">サンプルのクリアでは、最初から入っていた未変更の品とサンプルの購入履歴だけを削除します。自分で追加・変更した品と実際の購入履歴は残ります。</p>
 
+    <h3 data-i18n="helpRoutes">買い物中に品切れだったら</h3>
+    <p data-i18n="helpRoutesBody">買い物リストの店アイコン（この店では品切れ）で、その店での購入だけを保留にできます。「品切れで保留」からリストに戻すか、今回だけ別の店を選べます。定番の状態や登録した店は変わりません。</p>
+    <p data-i18n="helpReadd">履歴の「もう一度買う」で、その時の品名と店を使い、今回だけの品として追加できます。同じ店の同じ品がすでに必要な場合は重複しません。</p>
     <h3 data-i18n="helpPrivacyTitle">プライバシー</h3><p data-i18n="helpPrivacyBody">商品名・履歴・設定はこのブラウザーの端末内だけに保存されます。このアプリは実行時の通信を行いません。</p>
-    <h3 data-i18n="helpShareTitle">共有</h3><p data-i18n="helpShareBody">「表示中をコピー」は、見えている品を店別のテキストにします。「共有リンク」は絞り込みに関係なく全店分の品名・店・カテゴリを含みます。リンクを開いただけでは相手のデータは変わりません。</p><p data-i18n="helpShareNote">共有リンクはWeb版で作成してください。リンクを知っている人は中身を読めます。ローカルHTMLでも、ブラウザーが許可していれば表示中の品をコピーできます。</p>
+    <h3 data-i18n="helpShareTitle">共有</h3><p data-i18n="helpShareBody">「表示中をコピー」は保留を除き、表示中の品を今回買う店ごとにコピーします。リンクのアイコンで共有するのは保留も含めた全店分です。元の店を使い、品切れの印や今回だけ変更した店は共有されません。リンクを開いただけでは相手のデータは変わりません。</p><p data-i18n="helpShareNote">共有リンクはWeb版で作成してください。リンクを知っている人は中身を読めます。ローカルHTMLでも、ブラウザーが許可していれば表示中の品をコピーできます。</p>
     <h3 data-i18n="helpNotesTitle">注意事項</h3><ul><li data-i18n="helpNoteStorage">ブラウザーのサイトデータを削除すると保存内容も消える場合があります。必要ならデータ管理からJSONを書き出してください。</li><li data-i18n="helpNoteImport">JSONの読み込みは現在のデータを置き換えます。読み込み中に別のファイルを選んだ場合は、最後に選んだファイルだけを読み込みます。</li></ul>
         <details class="build-details">
           <summary>
@@ -433,6 +465,24 @@ SOFTWARE.</pre>
         </details>
     <!-- APP:HELP:END -->
   </div>
+</dialog>
+
+<dialog id="shopElsewhereDialog" class="shop-elsewhere" aria-labelledby="shopElsewhereTitle">
+  <div class="dialog-header">
+    <h2 id="shopElsewhereTitle" data-i18n="shopElsewhere">別の店で買う</h2>
+    <button class="dialog-close" id="closeShopElsewhere" type="button" data-i18n-aria-label="close" aria-label="閉じる"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+  </div>
+  <form class="dialog-body" id="shopElsewhereForm">
+    <p class="shop-elsewhere-context" id="alternativeStoreContext"></p>
+    <label class="field-label" for="alternativeStore"><span data-i18n="alternativeStoreLabel">今回買う店</span></label>
+    <input class="field" id="alternativeStore" list="alternativeStores" maxlength="50" autocomplete="off" required autofocus aria-describedby="alternativeStoreHint">
+    <datalist id="alternativeStores"></datalist>
+    <p id="alternativeStoreHint" data-i18n="alternativeStoreHint">今回の買い物先だけを変えます。定番に登録した店は変わりません。</p>
+    <div class="dialog-actions">
+      <button class="button" id="cancelShopElsewhere" type="button" data-i18n="cancel">キャンセル</button>
+      <button class="button primary" id="confirmAlternativeStore" type="submit" data-i18n="moveToStore">この店で買う</button>
+    </div>
+  </form>
 </dialog>
 
 <dialog id="manageDialog" aria-labelledby="manageDialogTitle">
@@ -518,23 +568,62 @@ SOFTWARE.</pre>
   let importGeneration = 0;
 
   const translations = {
-    ja:{helpShareNote:'共有リンクはWeb版で作成してください。リンクを知っている人は中身を読めます。ローカルHTMLでも、ブラウザーが許可していれば表示中の品をコピーできます。',summary:'買い物リストの件数',navigation:'画面切り替え',itemSuggestions:'品名の候補',categorySuggestions:'カテゴリの候補',storeSuggestions:'店の候補',buildInfo:'アプリ情報',appVersion:'バージョン',appLicense:'ライセンス',builtAt:'生成日時',licenseTextTitle:'ライセンス全文',helpSampleClear:'サンプルのクリアは、元のサンプルとID・内容が一致する品と初期履歴だけを削除します。追加・変更した品と実際の購入履歴は残ります。',backupFilename:'バックアップのファイル名',languageTarget:'英語に切り替え',copyVisible:'表示中をコピー',visibleCopied:'表示中のリストをコピーしました',visibleCopyFailed:'表示中のリストをコピーできませんでした',storeFilter:'店で絞り込む',allStores:'すべての店',unassignedStore:'店未指定',namedStore:'店：{name}',shareAllStores:'すべての店を共有',filterScopeHint:'件数と共有リンクは、すべての店の買い物リストが対象です。',emptyStoreTitle:'この店で買うものはありません',emptyStoreBody:'ほかの店の品を見るには「すべての店」を選んでください。',showAllStores:'すべての店を表示',brandMeta:'食品・日用品の買い足し',localBadge:'完全ローカル処理',metricBuy:'今回買う',metricOut:'ない',metricLow:'少ない',itemsUnit:'件',buyTitle:'今回買う',share:'共有リンク',addItem:'詳細を指定して追加',quickAddPlaceholder:'例：牛乳、電池',quickAdd:'追加',regularTitle:'定番',addRegular:'定番を追加',filterAll:'すべて',stocked:'ある',low:'少ない',out:'ない',historyTitle:'購入履歴',clearHistory:'履歴を消去',navBuy:'買う',navRegular:'定番',navHistory:'履歴',itemName:'品名',category:'カテゴリ',store:'店',initialState:'現在の状態',regularFlag:'定番として残す',yes:'はい',no:'いいえ（今回だけ）',cancel:'キャンセル',save:'保存',close:'閉じる',helpTitle:'使い方と注意事項',manageTitle:'データ管理',helpBasicsTitle:'基本操作',helpStep1:'「定番」でよく買う品を登録し、残りが少なくなったら「少ない」、なくなったら「ない」を選びます。',helpStep2:'「今回買う」で店を選ぶと、その店の品だけを確認できます。今回だけ必要な品は上の入力欄から追加できます。',helpStep3:'買った品にチェックすると履歴に残ります。定番品は「ある」に戻り、今回だけの品はリストから消えます。直後なら「元に戻す」で取り消せます。',helpPrivacyTitle:'プライバシー',helpPrivacyBody:'商品名・履歴・設定はこのブラウザー内だけに保存されます。完全ローカル処理で、実行時の通信は行いません。',helpShareTitle:'共有',helpShareBody:'「表示中をコピー」は、見えている品を店別のテキストにします。「共有リンク」は絞り込みに関係なく全店分の品名・店・カテゴリを含みます。リンクを開いただけでは相手のデータは変わりません。',helpNotesTitle:'注意事項',helpNoteImport:'JSONの読み込みは現在のデータを置き換えます。読み込み中に別のファイルを選んだ場合は、最後に選んだファイルだけを読み込みます。',helpNoteStorage:'ブラウザーのサイトデータを削除すると保存内容も消える場合があります。必要ならデータ管理からJSONを書き出してください。',emptyBuyTitle:'買うものはありません',emptyBuyBody:'定番を「少ない」「ない」にするか、上の入力欄から今回の品を追加してください。',emptyRegularTitle:'定番がありません',emptyRegularBody:'よく買うものを登録すると、次回から状態をタップするだけで買い物リストを作れます。',emptyHistoryTitle:'購入履歴はまだありません',emptyHistoryBody:'買い物画面でチェックした品がここに記録されます。',otherStore:'その他',unknownCategory:'未分類',statusLow:'少ない',statusOut:'ない',statusManual:'今回だけ',edit:'編集',delete:'削除',purchased:'購入済みにしました',undo:'元に戻す',undone:'元に戻しました',added:'追加しました',updated:'更新しました',removed:'削除しました',historyRemoved:'履歴を削除しました',regularCount:'{n}件の定番',alreadyNeeded:'すでに買い物リストにあります',historyCount:'{n}件',today:'今日',yesterday:'昨日',shareCopied:'共有リンクをコピーしました',shareFailed:'共有リンクをコピーできませんでした',shareNeedsWeb:'共有リンクは公開されたWebページ（http/https）で利用できます。ローカルHTMLでは共有できません。',sharedListTitle:'共有された買い物リストがあります',sharedSummary:'{n}件を受け取りました',dismiss:'閉じる',importShared:'今回のリストに追加',sharedImported:'共有リストを追加しました',exportTitle:'バックアップを書き出す',exportLead:'定番・履歴・設定をJSONとして保存します。',export:'保存',importTitle:'バックアップを読み込む',importLead:'この端末の現在データと置き換えます。',sampleBannerTitle:'サンプルを表示中',sampleClear:'サンプルデータをクリア',comboNoSuggestions:'候補はありません',regularSuggestion:'定番',resetTitle:'初期状態に戻す',resetLead:'定番・履歴・設定をサンプルへ戻します。',reset:'すべてリセット',exported:'バックアップを保存しました',imported:'バックアップを読み込みました',importFailed:'このJSONは読み込めませんでした',sampleCleared:'サンプルデータをクリアしました',confirmTitle:'確認',confirmAction:'実行する',clearHistoryConfirm:'購入履歴をすべて消去します。元に戻せません。',sampleClearConfirm:'元のサンプルと一致する品と初期履歴だけを削除します。追加・変更した品と実際の購入履歴は残ります。',resetConfirm:'現在の定番・履歴・設定を消して、サンプル状態へ戻します。',deleteConfirm:'「{name}」を削除します。',historyDeleteConfirm:'この購入履歴を削除します。',noBuyToShare:'共有する買い物リストがありません'},
-    en:{helpShareNote:'Create share links from the web version. Anyone with the link can read its contents. You can still copy the visible items from a local HTML file if your browser allows it.',summary:'Shopping list counts',navigation:'Shopping views',itemSuggestions:'Item suggestions',categorySuggestions:'Category suggestions',storeSuggestions:'Store suggestions',buildInfo:'About this app',appVersion:'Version',appLicense:'License',builtAt:'Built at',licenseTextTitle:'Full license text',helpSampleClear:'Clear sample removes only items and initial history whose IDs and content match the original samples. Added or changed items and actual purchase history stay.',backupFilename:'Backup filename',languageTarget:'Switch to Japanese',copyVisible:'Copy visible list',visibleCopied:'Visible list copied',visibleCopyFailed:'Could not copy the visible list',storeFilter:'Filter by store',allStores:'All stores',unassignedStore:'Unassigned',namedStore:'Store: {name}',shareAllStores:'Share all stores',filterScopeHint:'Counts and share links include the shopping list from all stores.',emptyStoreTitle:'Nothing to buy at this store',emptyStoreBody:'Choose All stores to see items from other stores.',showAllStores:'Show all stores',brandMeta:'Groceries & household supplies',localBadge:'Fully local processing',metricBuy:'To buy',metricOut:'Out',metricLow:'Low',itemsUnit:'items',buyTitle:'To buy now',share:'Share link',addItem:'Add with details',quickAddPlaceholder:'e.g. milk, tissues, batteries',quickAdd:'Add',regularTitle:'Regulars',addRegular:'Add regular',filterAll:'All',stocked:'In stock',low:'Low',out:'Out',historyTitle:'Purchase history',clearHistory:'Clear history',navBuy:'Buy',navRegular:'Regulars',navHistory:'History',itemName:'Item name',category:'Category',store:'Store',initialState:'Current state',regularFlag:'Keep as a regular item',yes:'Yes',no:'No (this time only)',cancel:'Cancel',save:'Save',close:'Close',helpTitle:'How to use & notes',manageTitle:'Data management',helpBasicsTitle:'Basics',helpStep1:'Add the things you buy often under Regulars. Choose Low when something is running down, or Out when it is gone.',helpStep2:'In To buy now, choose a store to see just that stop. Use the item field for anything you only need this time.',helpStep3:'Check off a purchase to record it. Regulars return to In stock; one-offs leave the list. Choose Undo straight away if you checked the wrong item.',helpPrivacyTitle:'Privacy',helpPrivacyBody:'Items, history, and settings are stored only in this browser. Processing is fully local and there are no runtime network requests.',helpShareTitle:'Sharing',helpShareBody:'Copy visible list copies just the items on screen as text, grouped by store. Share link includes item names, stores and categories for every store, regardless of your filter. Opening a link does not change the recipient’s list until they choose to add it.',helpNotesTitle:'Notes',helpNoteImport:'Importing JSON replaces the current data. If you select another file while reading, only the latest selection can be imported.',helpNoteStorage:'Clearing browser site data may remove saved data. Export a JSON backup from Data management when needed.',emptyBuyTitle:'Nothing to buy',emptyBuyBody:'Mark a regular item Low or Out, or add a one-off item above.',emptyRegularTitle:'No regular items',emptyRegularBody:'Add things you buy often. Next time, a status tap is enough to build the list.',emptyHistoryTitle:'No purchase history yet',emptyHistoryBody:'Items checked in the shopping view are recorded here.',otherStore:'Other',unknownCategory:'Uncategorized',statusLow:'Low',statusOut:'Out',statusManual:'One-off',edit:'Edit',delete:'Delete',purchased:'Marked as purchased',undo:'Undo',undone:'Restored',added:'Added',updated:'Updated',removed:'Deleted',historyRemoved:'History entry deleted',regularCount:'{n} regular items',alreadyNeeded:'Already on the shopping list',historyCount:'{n} purchases',today:'Today',yesterday:'Yesterday',shareCopied:'Share link copied',shareFailed:'Could not copy the share link',shareNeedsWeb:'Share links are available on a published http/https page. They cannot be shared from a local HTML file.',sharedListTitle:'A shared shopping list is available',sharedSummary:'Received {n} items',dismiss:'Dismiss',importShared:'Add to my list',sharedImported:'Shared list added',exportTitle:'Export backup',exportLead:'Save regulars, history, and settings as JSON.',export:'Download',importTitle:'Import backup',importLead:'Replace current data on this device.',sampleBannerTitle:'Showing sample items',sampleClear:'Clear sample data',comboNoSuggestions:'No suggestions',regularSuggestion:'Regular',resetTitle:'Reset to sample',resetLead:'Replace regulars, history, and settings with the sample.',reset:'Reset everything',exported:'Backup downloaded',imported:'Backup imported',importFailed:'This JSON could not be imported',sampleCleared:'Sample data cleared',confirmTitle:'Confirm',confirmAction:'Continue',clearHistoryConfirm:'Delete all purchase history? This cannot be undone.',sampleClearConfirm:'Remove only items and initial history matching the original samples? Added or changed items and actual purchase history will stay.',resetConfirm:'Delete current regulars, history, and settings and restore the sample?',deleteConfirm:'Delete “{name}”?',historyDeleteConfirm:'Delete this purchase history entry?',noBuyToShare:'There is nothing to share'}
+    ja:{skipAtStore:'この店では品切れ',skipItemAtStore:'{name}：この店では品切れ',skippedTitle:'品切れで保留',holdOnly:'すぐ買える品はありません。品切れの品は下にあります。',restoreToBuy:'リストに戻す',restoreNamed:'{name}をリストに戻す',shopElsewhere:'別の店で買う',shopElsewhereNamed:'{name}を別の店で買う',alternativeStoreLabel:'今回買う店',alternativeStoreHint:'今回の買い物先だけを変えます。定番に登録した店は変わりません。',moveToStore:'この店で買う',differentStore:'品切れだった店とは別の店名を入力してください。',skippedToast:'この店での購入を保留しました',restoredToast:'買い物リストに戻しました',movedToast:'今回の買い物先：{store}',showDestination:'この店を表示',routedTo:'今回は「{store}」で買う',copyRouteHint:'コピーには、表示中のすぐ買える品だけが入ります。',buyAgain:'もう一度買う',buyAgainNamed:'{name}をもう一度買う',helpRoutes:'買い物中に品切れだったら',helpRoutesBody:'買い物リストの店アイコン（この店では品切れ）で、その店での購入だけを保留にできます。「品切れで保留」からリストに戻すか、今回だけ別の店を選べます。定番の状態や登録した店は変わりません。',helpReadd:'履歴の「もう一度買う」で、その時の品名と店を使い、今回だけの品として追加できます。同じ店の同じ品がすでに必要な場合は重複しません。',helpShareNote:'共有リンクはWeb版で作成してください。リンクを知っている人は中身を読めます。ローカルHTMLでも、ブラウザーが許可していれば表示中の品をコピーできます。',summary:'買い物リストの件数',navigation:'画面切り替え',itemSuggestions:'品名の候補',categorySuggestions:'カテゴリの候補',storeSuggestions:'店の候補',buildInfo:'アプリ情報',appVersion:'バージョン',appLicense:'ライセンス',builtAt:'生成日時',licenseTextTitle:'ライセンス全文',helpSampleClear:'サンプルのクリアでは、最初から入っていた未変更の品とサンプルの購入履歴だけを削除します。自分で追加・変更した品と実際の購入履歴は残ります。',backupFilename:'バックアップのファイル名',languageTarget:'英語に切り替え',copyVisible:'表示中をコピー',visibleCopied:'表示中のリストをコピーしました',visibleCopyFailed:'表示中のリストをコピーできませんでした',storeFilter:'店で絞り込む',allStores:'すべての店',unassignedStore:'店未指定',namedStore:'店：{name}',shareAllStores:'すべての店を共有',filterScopeHint:'件数と共有リンクは、すべての店の買い物リストが対象です。',emptyStoreTitle:'この店で買うものはありません',emptyStoreBody:'ほかの店の品を見るには「すべての店」を選んでください。',showAllStores:'すべての店を表示',brandMeta:'食品・日用品の買い足し',localBadge:'完全ローカル処理',metricBuy:'今回買う',metricOut:'ない',metricLow:'少ない',itemsUnit:'件',buyTitle:'今回買う',share:'共有リンク',addItem:'詳細を指定して追加',quickAddPlaceholder:'例：牛乳、電池',quickAdd:'追加',regularTitle:'定番',addRegular:'定番を追加',filterAll:'すべて',stocked:'ある',low:'少ない',out:'ない',historyTitle:'購入履歴',clearHistory:'履歴を消去',navBuy:'買う',navRegular:'定番',navHistory:'履歴',itemName:'品名',category:'カテゴリ',store:'店',initialState:'現在の状態',regularFlag:'定番として残す',yes:'はい',no:'いいえ（今回だけ）',cancel:'キャンセル',save:'保存',close:'閉じる',helpTitle:'使い方と注意事項',manageTitle:'データ管理',helpBasicsTitle:'基本操作',helpStep1:'「定番」でよく買う品を登録し、残りが少なくなったら「少ない」、なくなったら「ない」を選びます。',helpStep2:'「今回買う」で店を選ぶと、その店の品だけを確認できます。今回だけ必要な品は上の入力欄から追加できます。',helpStep3:'買った品にチェックすると履歴に残ります。定番品は「ある」に戻り、今回だけの品はリストから消えます。直後なら「元に戻す」で取り消せます。',helpPrivacyTitle:'プライバシー',helpPrivacyBody:'商品名・履歴・設定はこのブラウザー内だけに保存されます。完全ローカル処理で、実行時の通信は行いません。',helpShareTitle:'共有',helpShareBody:'「表示中をコピー」は保留を除き、表示中の品を今回買う店ごとにコピーします。リンクのアイコンで共有するのは保留も含めた全店分です。元の店を使い、品切れの印や今回だけ変更した店は共有されません。リンクを開いただけでは相手のデータは変わりません。',helpNotesTitle:'注意事項',helpNoteImport:'JSONの読み込みは現在のデータを置き換えます。読み込み中に別のファイルを選んだ場合は、最後に選んだファイルだけを読み込みます。',helpNoteStorage:'ブラウザーのサイトデータを削除すると保存内容も消える場合があります。必要ならデータ管理からJSONを書き出してください。',emptyBuyTitle:'買うものはありません',emptyBuyBody:'定番を「少ない」「ない」にするか、上の入力欄から今回の品を追加してください。',emptyRegularTitle:'定番がありません',emptyRegularBody:'よく買うものを登録すると、次回から状態をタップするだけで買い物リストを作れます。',emptyHistoryTitle:'購入履歴はまだありません',emptyHistoryBody:'買い物画面でチェックした品がここに記録されます。',otherStore:'その他',unknownCategory:'未分類',statusLow:'少ない',statusOut:'ない',statusManual:'今回だけ',edit:'編集',delete:'削除',purchased:'購入済みにしました',undo:'元に戻す',undone:'元に戻しました',added:'追加しました',updated:'更新しました',removed:'削除しました',historyRemoved:'履歴を削除しました',regularCount:'{n}件の定番',alreadyNeeded:'すでに買い物リストにあります',historyCount:'{n}件',today:'今日',yesterday:'昨日',shareCopied:'共有リンクをコピーしました',shareFailed:'共有リンクをコピーできませんでした',shareNeedsWeb:'共有リンクは公開されたWebページ（http/https）で利用できます。ローカルHTMLでは共有できません。',sharedListTitle:'共有された買い物リストがあります',sharedSummary:'{n}件を受け取りました',dismiss:'閉じる',importShared:'今回のリストに追加',sharedImported:'共有リストを追加しました',exportTitle:'バックアップを書き出す',exportLead:'定番・履歴・設定をJSONとして保存します。',export:'保存',importTitle:'バックアップを読み込む',importLead:'この端末の現在データと置き換えます。',sampleBannerTitle:'サンプルを表示中',sampleClear:'サンプルデータをクリア',comboNoSuggestions:'候補はありません',regularSuggestion:'定番',resetTitle:'初期状態に戻す',resetLead:'定番・履歴・設定をサンプルへ戻します。',reset:'すべてリセット',exported:'バックアップを保存しました',imported:'バックアップを読み込みました',importFailed:'このJSONは読み込めませんでした',sampleCleared:'サンプルデータをクリアしました',confirmTitle:'確認',confirmAction:'実行する',clearHistoryConfirm:'購入履歴をすべて消去します。元に戻せません。',sampleClearConfirm:'元のサンプルと一致する品と初期履歴だけを削除します。追加・変更した品と実際の購入履歴は残ります。',resetConfirm:'現在の定番・履歴・設定を消して、サンプル状態へ戻します。',deleteConfirm:'「{name}」を削除します。',historyDeleteConfirm:'この購入履歴を削除します。',noBuyToShare:'共有する買い物リストがありません'},
+    en:{skipAtStore:'Out at this store',skipItemAtStore:'{name}: out at this store',skippedTitle:'Skipped at this store',holdOnly:'Nothing ready to buy. Items skipped at this store are below.',restoreToBuy:'Restore',restoreNamed:'Restore {name} to the shopping list',shopElsewhere:'Try another store',shopElsewhereNamed:'Try another store for {name}',alternativeStoreLabel:'Store for this trip',alternativeStoreHint:'This changes only where you shop this time, not the store saved for a regular item.',moveToStore:'Buy at this store',differentStore:'Enter a different store from the one where it was out.',skippedToast:'Set aside at this store',restoredToast:'Restored to the shopping list',movedToast:'Shopping at {store} this time',showDestination:'Show this store',routedTo:'Buying at {store} this time',copyRouteHint:'Copy includes only visible items ready to buy.',buyAgain:'Buy again',buyAgainNamed:'Buy {name} again',helpRoutes:'When an item is out at a store',helpRoutesBody:'Use the store icon on a shopping row to set the item aside at that store. In Skipped at this store, restore it or choose another store for this trip. This does not change your stock at home or the saved store for a regular item.',helpReadd:'Choose Buy again in Purchase history to add a one-off with the name and store from that purchase. It will not duplicate an item already needed at that store.',helpShareNote:'Create share links from the web version. Anyone with the link can read its contents. You can still copy the visible items from a local HTML file if your browser allows it.',summary:'Shopping list counts',navigation:'Shopping views',itemSuggestions:'Item suggestions',categorySuggestions:'Category suggestions',storeSuggestions:'Store suggestions',buildInfo:'About this app',appVersion:'Version',appLicense:'License',builtAt:'Built at',licenseTextTitle:'Full license text',helpSampleClear:'Clear sample removes unchanged demo items and the demo purchase history. Items you added or edited and your actual purchases stay.',backupFilename:'Backup filename',languageTarget:'Switch to Japanese',copyVisible:'Copy visible list',visibleCopied:'Visible list copied',visibleCopyFailed:'Could not copy the visible list',storeFilter:'Filter by store',allStores:'All stores',unassignedStore:'Unassigned',namedStore:'Store: {name}',shareAllStores:'Share all stores',filterScopeHint:'Counts and share links include the shopping list from all stores.',emptyStoreTitle:'Nothing to buy at this store',emptyStoreBody:'Choose All stores to see items from other stores.',showAllStores:'Show all stores',brandMeta:'Groceries & household supplies',localBadge:'Fully local processing',metricBuy:'To buy',metricOut:'Out',metricLow:'Low',itemsUnit:'items',buyTitle:'To buy now',share:'Share link',addItem:'Add with details',quickAddPlaceholder:'e.g. milk, tissues, batteries',quickAdd:'Add',regularTitle:'Regulars',addRegular:'Add regular',filterAll:'All',stocked:'In stock',low:'Low',out:'Out',historyTitle:'Purchase history',clearHistory:'Clear history',navBuy:'Buy',navRegular:'Regulars',navHistory:'History',itemName:'Item name',category:'Category',store:'Store',initialState:'Current state',regularFlag:'Keep as a regular item',yes:'Yes',no:'No (this time only)',cancel:'Cancel',save:'Save',close:'Close',helpTitle:'How to use & notes',manageTitle:'Data management',helpBasicsTitle:'Basics',helpStep1:'Add the things you buy often under Regulars. Choose Low when something is running down, or Out when it is gone.',helpStep2:'In To buy now, choose a store to see just that stop. Use the item field for anything you only need this time.',helpStep3:'Check off a purchase to record it. Regulars return to In stock; one-offs leave the list. Choose Undo straight away if you checked the wrong item.',helpPrivacyTitle:'Privacy',helpPrivacyBody:'Items, history, and settings are stored only in this browser. Processing is fully local and there are no runtime network requests.',helpShareTitle:'Sharing',helpShareBody:'Copy visible list groups only visible items ready to buy by the stores for this trip. The link icon shares the whole list, including skipped items, at their original stores. Skipped marks and temporary destinations are not shared. Opening a link does not change the recipient’s list until they choose to add it.',helpNotesTitle:'Notes',helpNoteImport:'Importing JSON replaces the current data. If you select another file while reading, only the latest selection can be imported.',helpNoteStorage:'Clearing browser site data may remove saved data. Export a JSON backup from Data management when needed.',emptyBuyTitle:'Nothing to buy',emptyBuyBody:'Mark a regular item Low or Out, or add a one-off item above.',emptyRegularTitle:'No regular items',emptyRegularBody:'Add things you buy often. Next time, a status tap is enough to build the list.',emptyHistoryTitle:'No purchase history yet',emptyHistoryBody:'Items checked in the shopping view are recorded here.',otherStore:'Other',unknownCategory:'Uncategorized',statusLow:'Low',statusOut:'Out',statusManual:'One-off',edit:'Edit',delete:'Delete',purchased:'Marked as purchased',undo:'Undo',undone:'Restored',added:'Added',updated:'Updated',removed:'Deleted',historyRemoved:'History entry deleted',regularCount:'{n} regular items',alreadyNeeded:'Already on the shopping list',historyCount:'{n} purchases',today:'Today',yesterday:'Yesterday',shareCopied:'Share link copied',shareFailed:'Could not copy the share link',shareNeedsWeb:'Share links are available on a published http/https page. They cannot be shared from a local HTML file.',sharedListTitle:'A shared shopping list is available',sharedSummary:'Received {n} items',dismiss:'Dismiss',importShared:'Add to my list',sharedImported:'Shared list added',exportTitle:'Export backup',exportLead:'Save regulars, history, and settings as JSON.',export:'Download',importTitle:'Import backup',importLead:'Replace current data on this device.',sampleBannerTitle:'Showing sample items',sampleClear:'Clear sample data',comboNoSuggestions:'No suggestions',regularSuggestion:'Regular',resetTitle:'Reset to sample',resetLead:'Replace regulars, history, and settings with the sample.',reset:'Reset everything',exported:'Backup downloaded',imported:'Backup imported',importFailed:'This JSON could not be imported',sampleCleared:'Sample data cleared',confirmTitle:'Confirm',confirmAction:'Continue',clearHistoryConfirm:'Delete all purchase history? This cannot be undone.',sampleClearConfirm:'Remove only items and initial history matching the original samples? Added or changed items and actual purchase history will stay.',resetConfirm:'Delete current regulars, history, and settings and restore the sample?',deleteConfirm:'Delete “{name}”?',historyDeleteConfirm:'Delete this purchase history entry?',noBuyToShare:'There is nothing to share'}
   };
   function tr(key,vars={}) { let s=translations[language]?.[key] ?? translations.en[key] ?? key; for(const [k,v] of Object.entries(vars)) s=s.replaceAll(`{${k}}`,String(v)); return s; }
   function readStorage(key){try{return localStorage.getItem(key)}catch{return null}}
   function writeStorage(key,value){try{localStorage.setItem(key,value)}catch{}}
   function detectLanguage(){ if(APP_CONFIG.defaultLanguage==='ja'||APP_CONFIG.defaultLanguage==='en') return APP_CONFIG.defaultLanguage; return (navigator.language||'').toLowerCase().startsWith('ja')?'ja':'en'; }
   function clone(v){return JSON.parse(JSON.stringify(v))}
-  function normalizeSettings(settings={}){return {...defaultSettings,...settings};}
-  function loadData(){ const raw=readStorage(storageKeys.data); if(!raw) return {items:clone(sampleData.items),history:clone(sampleData.history),settings:normalizeSettings(sampleData.settings)}; try{const parsed=JSON.parse(raw); if(!parsed||!Array.isArray(parsed.items)||!Array.isArray(parsed.history)) throw new Error(); return {items:parsed.items,history:parsed.history,settings:normalizeSettings(parsed.settings)};}catch{return {items:clone(sampleData.items),history:clone(sampleData.history),settings:normalizeSettings(sampleData.settings)}} }
+  function normalizeSettings(settings={},items=[]){
+    const normalized={...defaultSettings,...settings};
+    const available=new Map(items.filter(item=>item && needsShopping(item)).map(item=>[item.id,item]));
+    const routes=new Map();
+    if(Array.isArray(normalized.shoppingRoutes)){
+      for(const entry of normalized.shoppingRoutes){
+        if(!entry || typeof entry.itemId!=='string' || typeof entry.store!=='string' || !available.has(entry.itemId)) continue;
+        const skippedStores=Array.isArray(entry.skippedStores)?[...new Set(entry.skippedStores.filter(store=>typeof store==='string'&&store))]:[];
+        if(skippedStores.length || entry.store!==originalStore(available.get(entry.itemId))){
+          routes.set(entry.itemId,{itemId:entry.itemId,store:entry.store,skippedStores});
+        }
+      }
+    }
+    normalized.shoppingRoutes=[...routes.values()];
+    return normalized;
+  }
+  function loadData(){ const raw=readStorage(storageKeys.data); if(!raw) return {items:clone(sampleData.items),history:clone(sampleData.history),settings:normalizeSettings(sampleData.settings)}; try{const parsed=JSON.parse(raw); if(!parsed||!Array.isArray(parsed.items)||!Array.isArray(parsed.history)) throw new Error(); return {items:parsed.items,history:parsed.history,settings:normalizeSettings(parsed.settings,parsed.items)};}catch{return {items:clone(sampleData.items),history:clone(sampleData.history),settings:normalizeSettings(sampleData.settings)}} }
   function saveData(){ writeStorage(storageKeys.data,JSON.stringify(data)); }
   function escapeHtml(value){return String(value??'').replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]));}
   function displayName(item){ if(item.id && ['milk','eggs','bread','banana','yogurt','tissue','detergent','coffee'].includes(item.id)){ return language==='ja' ? (item.nameJa||item.name) : (item.nameEn||item.name); } return item.name; }
   function displayText(value){ if(language==='ja') return value; const map={'スーパー':'Supermarket','ドラッグストア':'Drugstore','乳製品':'Dairy','パン':'Bakery','野菜・果物':'Produce','日用品':'Household','飲料':'Drinks','食品':'Groceries','肉・魚':'Meat & Fish','調味料':'Condiments','冷凍食品':'Frozen Foods'}; return map[value]||value; }
   function uniqueValues(key){ return [...new Set(data.items.map(x=>x[key]).filter(Boolean))].sort((a,b)=>a.localeCompare(b,language)); }
   function formatDate(ts){ const d=new Date(ts); const t=new Date(); const start=new Date(t.getFullYear(),t.getMonth(),t.getDate()).getTime(); const day=new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime(); const diff=Math.round((start-day)/DAY); if(diff===0)return tr('today'); if(diff===1)return tr('yesterday'); return new Intl.DateTimeFormat(language==='ja'?'ja-JP':'en-US',{month:'short',day:'numeric',year:d.getFullYear()!==t.getFullYear()?'numeric':undefined}).format(d); }
-  function buyItems(){ return data.items.filter(i=>i.status==='low'||i.status==='out'||(!i.regular&&i.status==='buy')); }
+  function needsShopping(item){return item.status==='low'||item.status==='out'||(!item.regular&&item.status==='buy');}
+  function buyItems(){return data.items.filter(needsShopping);}
+  function originalStore(item){return item.store||'';}
+  // Each item is actionable in at most one store. Skip marks are scoped to this shopping round.
+  function shoppingRoute(item){return data.settings.shoppingRoutes.find(route=>route.itemId===item.id) ||
+    {itemId:item.id,store:originalStore(item),skippedStores:[]};}
+  function updateShoppingRoute(item,route){
+    const rest=data.settings.shoppingRoutes.filter(entry=>entry.itemId!==item.id);
+    if(route && (route.skippedStores.length || route.store!==originalStore(item))) rest.push(route);
+    data.settings.shoppingRoutes=rest;
+  }
+  function shoppingStores(){
+    const stores=new Set(uniqueValues('store'));
+    for(const {store,skippedStores} of data.settings.shoppingRoutes){
+      if(store) stores.add(store);
+      for(const skipped of skippedStores) stores.add(skipped);
+    }
+    return [...stores].sort((a,b)=>a.localeCompare(b,language));
+  }
+  function shopLabel(store){return store?displayText(store):tr('unassignedStore');}
+  function storeMatchesFilter(store){return buyStoreFilter===null || store===buyStoreFilter;}
+  function groupItem(groups,store,item){
+    if(!groups.has(store)) groups.set(store,[]);
+    groups.get(store).push(item);
+  }
 
   const AppToast=(()=>{const root=$('#appToast'),message=$('#appToastMessage'),action=$('#appToastAction');let timer=0,handler=null,revision=0;function dismiss(){clearTimeout(timer);root.classList.remove('show');handler=null;}function show({message:text='',actionLabel='',onAction=null,duration=3400}={}){revision++;clearTimeout(timer);message.textContent=text;handler=typeof onAction==='function'?onAction:null;action.textContent=actionLabel;action.hidden=!handler||!actionLabel;root.classList.add('show');if(duration>0)timer=setTimeout(dismiss,duration);return{dismiss};}action.addEventListener('click',()=>{const h=handler;dismiss();if(h)h();});return Object.freeze({show,dismiss,revision:()=>revision});})();
   window.AppToast=AppToast;
@@ -578,7 +667,7 @@ SOFTWARE.</pre>
   function setQuickSuggestionActive(index){const options=$$('#quickNameSuggestions .quick-suggest-option');if(!options.length)return;quickSuggestionIndex=(index+options.length)%options.length;options.forEach((el,i)=>{el.classList.toggle('is-active',i===quickSuggestionIndex);el.setAttribute('aria-selected',i===quickSuggestionIndex);});$('#quickAddName').setAttribute('aria-activedescendant',options[quickSuggestionIndex].id);options[quickSuggestionIndex]?.scrollIntoView({block:'nearest'});}
   function emptyHtml(title,body,action=''){return `<div class="empty-state"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h14v13H5zM8 4h8v5H8z"/><path d="M9 13h6"/></svg><strong>${escapeHtml(title)}</strong><p>${escapeHtml(body)}</p>${action}</div>`}
   function renderBuyStoreFilter(){
-    const stores=uniqueValues('store');
+    const stores=shoppingStores();
     // Retain a selected store even after its last one-off item is purchased, moved, or deleted.
     if(buyStoreFilter && !stores.includes(buyStoreFilter)) stores.push(buyStoreFilter);
     const select=$('#buyStoreFilter');
@@ -588,38 +677,133 @@ SOFTWARE.</pre>
       return `<option value="${escapeHtml(JSON.stringify(store))}">${escapeHtml(tr('namedStore',{name:label}))}</option>`;
     }).join('');
     select.value=buyStoreFilter===null?'all':JSON.stringify(buyStoreFilter);
-    $('#shareButton').textContent=tr(buyStoreFilter===null?'share':'shareAllStores');
-    $('#buyFilterHint').hidden=buyStoreFilter===null;
+    const shareLabel=tr(buyStoreFilter===null?'share':'shareAllStores');
+    $('#shareButton').setAttribute('aria-label',shareLabel); $('#shareButton').title=shareLabel;
+    const filterHint=$('#buyFilterHint'), hasRoutes=data.settings.shoppingRoutes.length>0;
+    filterHint.hidden=buyStoreFilter===null&&!hasRoutes;
+    filterHint.textContent=[buyStoreFilter===null?'':tr('filterScopeHint'),hasRoutes?tr('copyRouteHint'):''].filter(Boolean).join(' ');
   }
   function visibleBuyGroups(){
     const groups=new Map();
     for(const item of buyItems()){
-      const store=item.store||'';
-      if(buyStoreFilter!==null && store!==buyStoreFilter) continue;
-      if(!groups.has(store)) groups.set(store,[]);
-      groups.get(store).push(item);
+      const {store,skippedStores}=shoppingRoute(item);
+      if(storeMatchesFilter(store)&&!skippedStores.includes(store)) groupItem(groups,store,item);
     }
     return groups;
+  }
+  function skippedBuyGroups(){
+    const groups=new Map();
+    for(const item of buyItems()){
+      for(const store of shoppingRoute(item).skippedStores){
+        if(storeMatchesFilter(store)) groupItem(groups,store,item);
+      }
+    }
+    return groups;
+  }
+  function groupHead(store,list){
+    return `<div class="group-head"><span>${escapeHtml(shopLabel(store))}</span><span>${list.length}</span></div>`;
+  }
+  function renderSkipped(groups){
+    const details=$('#skippedDetails');
+    details.hidden=groups.size===0;
+    if(details.hidden) details.open=false;
+    $('#skippedCount').textContent=String([...groups.values()].reduce((count,list)=>count+list.length,0));
+    $('#skippedList').innerHTML=[...groups].map(([store,list])=>`<div>${groupHead(store,list)}${list.map(item=>{
+      const route=shoppingRoute(item), name=displayName(item);
+      const elsewhere=route.store!==store&&!route.skippedStores.includes(route.store)?
+        `<div class="row-meta">${escapeHtml(tr('routedTo',{store:shopLabel(route.store)}))}</div>`:'';
+      return `<div class="skipped-row" data-item-id="${escapeHtml(item.id)}" data-store="${escapeHtml(store)}">
+        <div class="row-main"><span class="row-name">${escapeHtml(name)}</span>${elsewhere}</div>
+        <div class="skipped-row-actions">
+          <button class="button ghost small" type="button" data-action="restore-to-buy" aria-label="${escapeHtml(tr('restoreNamed',{name}))}">${escapeHtml(tr('restoreToBuy'))}</button>
+          <button class="button ghost small" type="button" data-action="shop-elsewhere" aria-label="${escapeHtml(tr('shopElsewhereNamed',{name}))}">${escapeHtml(tr('shopElsewhere'))}</button>
+        </div>
+      </div>`;
+    }).join('')}</div>`).join('');
   }
   function renderBuy(){
     renderBuyStoreFilter();
     const groups=visibleBuyGroups();
+    const skipped=skippedBuyGroups();
+    renderSkipped(skipped);
     $('#copyVisibleButton').disabled=visibleCopyPending || groups.size===0;
     const root=$('#buyList');
     if(!groups.size){
-      root.innerHTML=buyStoreFilter===null?emptyHtml(tr('emptyBuyTitle'),tr('emptyBuyBody')):emptyHtml(tr('emptyStoreTitle'),tr('emptyStoreBody'),`<button class="button small" type="button" data-action="show-all-stores">${escapeHtml(tr('showAllStores'))}</button>`);
+      root.innerHTML=skipped.size?`<p class="hold-note">${escapeHtml(tr('holdOnly'))}</p>`:buyStoreFilter===null?
+        emptyHtml(tr('emptyBuyTitle'),tr('emptyBuyBody')):
+        emptyHtml(tr('emptyStoreTitle'),tr('emptyStoreBody'),`<button class="button small" type="button" data-action="show-all-stores">${escapeHtml(tr('showAllStores'))}</button>`);
       return;
     }
- root.innerHTML=[...groups.entries()].map(([store,list])=>`<div class="buy-group"><div class="group-head"><span>${escapeHtml(store?displayText(store):tr('unassignedStore'))}</span><span>${list.length}</span></div>${list.map(item=>`<div class="dense-row" data-item-id="${escapeHtml(item.id)}"><label class="purchase-target"><input class="purchase-check" type="checkbox" data-action="purchase" aria-label="${escapeHtml(displayName(item))}"></label><div class="row-main"><div class="row-title-line"><span class="row-name">${escapeHtml(displayName(item))}</span><span class="status-pill ${item.regular?item.status:'manual'}">${escapeHtml(item.regular?(item.status==='out'?tr('statusOut'):tr('statusLow')):tr('statusManual'))}</span></div><div class="row-meta">${escapeHtml(displayText(item.category)||tr('unknownCategory'))}</div></div><button class="button ghost small icon-only" type="button" data-action="edit" aria-label="${tr('edit')}" title="${tr('edit')}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m4 20 4-.8L18.5 8.7l-3.2-3.2L4.8 16zM13.8 7l3.2 3.2"/></svg></button></div>`).join('')}</div>`).join(''); }
+    root.innerHTML=[...groups].map(([store,list])=>`<div class="buy-group">${groupHead(store,list)}${list.map(item=>{
+      const name=displayName(item);
+      const skipButton=store?`<button class="button ghost small icon-only" type="button" data-action="skip-at-store" aria-label="${escapeHtml(tr('skipItemAtStore',{name}))}" title="${escapeHtml(tr('skipAtStore'))}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 10v10h14V10M3 10l2-5h14l2 5H3ZM9 15h6"/></svg></button>`:'';
+      return `<div class="dense-row buy-row" data-item-id="${escapeHtml(item.id)}">
+        <label class="purchase-target"><input class="purchase-check" type="checkbox" data-action="purchase" aria-label="${escapeHtml(name)}"></label>
+        <div class="row-main"><div class="row-title-line"><span class="row-name">${escapeHtml(name)}</span><span class="status-pill ${item.regular?item.status:'manual'}">${escapeHtml(item.regular?(item.status==='out'?tr('statusOut'):tr('statusLow')):tr('statusManual'))}</span></div><div class="row-meta">${escapeHtml(displayText(item.category)||tr('unknownCategory'))}</div></div>
+        <div class="buy-row-actions">${skipButton}<button class="button ghost small icon-only" type="button" data-action="edit" aria-label="${tr('edit')}" title="${tr('edit')}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m4 20 4-.8L18.5 8.7l-3.2-3.2L4.8 16zM13.8 7l3.2 3.2"/></svg></button></div>
+      </div>`;
+    }).join('')}</div>`).join('');
+  }
   function renderRegular(){ const root=$('#regularList'); const items=data.items.filter(i=>i.regular&& (regularFilter==='all'||i.status===regularFilter)); $('#regularCount').textContent=tr('regularCount',{n:data.items.filter(i=>i.regular).length}); if(!items.length){root.innerHTML=emptyHtml(tr('emptyRegularTitle'),tr('emptyRegularBody'));return;} const groups=new Map(); for(const item of items){const c=item.category||tr('unknownCategory');if(!groups.has(c))groups.set(c,[]);groups.get(c).push(item);} root.innerHTML=[...groups.entries()].map(([cat,list])=>`<div><div class="group-head"><span>${escapeHtml(displayText(cat))}</span><span>${list.length}</span></div>${list.map(item=>`<div class="dense-row regular-row" data-item-id="${escapeHtml(item.id)}"><div class="row-main"><div class="row-name">${escapeHtml(displayName(item))}</div><div class="row-meta">${escapeHtml(displayText(item.store)||tr('otherStore'))}</div></div><div class="state-control" role="group" aria-label="${escapeHtml(displayName(item))}">${['stocked','low','out'].map(state=>`<button class="state-button ${item.status===state?'is-active':''}" type="button" data-action="state" data-state="${state}" aria-pressed="${item.status===state}">${escapeHtml(tr(state))}</button>`).join('')}</div><div class="row-actions"><button class="button ghost small icon-only" type="button" data-action="edit" aria-label="${tr('edit')}" title="${tr('edit')}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m4 20 4-.8L18.5 8.7l-3.2-3.2L4.8 16zM13.8 7l3.2 3.2"/></svg></button></div></div>`).join('')}</div>`).join(''); }
-  function renderHistory(){ const root=$('#historyList'); if(!data.history.length){root.innerHTML=emptyHtml(tr('emptyHistoryTitle'),tr('emptyHistoryBody'));return;} const sorted=[...data.history].sort((a,b)=>b.at-a.at); const groups=new Map(); for(const h of sorted){const d=new Date(h.at);const key=`${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;if(!groups.has(key))groups.set(key,{label:formatDate(h.at),items:[]});groups.get(key).items.push(h);} root.innerHTML=[...groups.values()].map(g=>`<div class="history-day"><div class="history-date">${escapeHtml(g.label)}</div>${g.items.map(h=>`<div class="history-entry" data-history-id="${escapeHtml(h.id)}"><div class="history-entry-main"><div class="history-name">${escapeHtml(historyDisplayName(h))}</div><div class="history-meta">${escapeHtml(displayText(h.store)||tr('otherStore'))}</div></div><time class="history-time">${new Intl.DateTimeFormat(language==='ja'?'ja-JP':'en-US',{hour:'2-digit',minute:'2-digit'}).format(new Date(h.at))}</time><button class="button ghost small icon-only" type="button" data-action="delete-history" aria-label="${tr('delete')}" title="${tr('delete')}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg></button></div>`).join('')}</div>`).join(''); }
+  function renderHistory(){ const root=$('#historyList'); if(!data.history.length){root.innerHTML=emptyHtml(tr('emptyHistoryTitle'),tr('emptyHistoryBody'));return;} const sorted=[...data.history].sort((a,b)=>b.at-a.at); const groups=new Map(); for(const h of sorted){const d=new Date(h.at);const key=`${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;if(!groups.has(key))groups.set(key,{label:formatDate(h.at),items:[]});groups.get(key).items.push(h);} root.innerHTML=[...groups.values()].map(g=>`<div class="history-day"><div class="history-date">${escapeHtml(g.label)}</div>${g.items.map(h=>`<div class="history-entry" data-history-id="${escapeHtml(h.id)}"><div class="history-entry-main"><div class="history-name">${escapeHtml(historyDisplayName(h))}</div><div class="history-meta">${escapeHtml(displayText(h.store)||tr('otherStore'))}</div></div><time class="history-time">${new Intl.DateTimeFormat(language==='ja'?'ja-JP':'en-US',{hour:'2-digit',minute:'2-digit'}).format(new Date(h.at))}</time><div class="history-row-actions"><button class="button ghost small buy-again" type="button" data-action="readd-purchase" aria-label="${escapeHtml(tr('buyAgainNamed',{name:historyDisplayName(h)}))}">${escapeHtml(tr('buyAgain'))}</button><button class="button ghost small icon-only" type="button" data-action="delete-history" aria-label="${tr('delete')}" title="${tr('delete')}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg></button></div></div>`).join('')}</div>`).join(''); }
   function renderManage(){ const banner=$('#sampleDataBanner'); if(banner) banner.hidden=data.settings.sampleDataVisible===false; }
-  function historyDisplayName(h){ const item=data.items.find(i=>i.id===h.itemId); return item?displayName(item):h.name; }
-  function setItemState(id,status){ const item=data.items.find(i=>i.id===id); if(!item)return; item.status=status; saveData(); renderAll(); }
-  function purchaseItem(id){ const item=data.items.find(i=>i.id===id); if(!item)return; const before=clone(item); const history={id:uid(),itemId:item.id,name:displayName(item),store:item.store||'',at:Date.now()}; data.history.push(history); if(item.regular)item.status='stocked';else data.items=data.items.filter(i=>i.id!==id); saveData(); renderAll(); AppToast.show({message:tr('purchased'),actionLabel:tr('undo'),duration:5000,onAction:()=>{data.history=data.history.filter(h=>h.id!==history.id); const existing=data.items.find(i=>i.id===id); if(existing)Object.assign(existing,before); else data.items.push(before);saveData();renderAll();AppToast.show({message:tr('undone')});}}); }
+  function sampleHistoryItem(h){
+    const sample=sampleData.history.find(seed=>seed.id===h.id&&seed.itemId===h.itemId&&seed.name===h.name&&seed.store===h.store);
+    return sample ? sampleData.items.find(item=>item.id===sample.itemId) : null;
+  }
+  function historyDisplayName(h){
+    const sample=sampleHistoryItem(h);
+    return sample?displayName(sample):h.name;
+  }
+  function nameKey(name){return String(name??'').trim().normalize('NFC').toLowerCase();}
+  function readdPurchase(id){
+    const entry=data.history.find(h=>h.id===id);
+    if(!entry || typeof entry.name!=='string' || !entry.name.trim()) return;
+    const sample=sampleHistoryItem(entry);
+    const name=sample?displayName(sample):entry.name, store=entry.store||'';
+    // The built-in demo labels can appear in either language. Recorded purchases keep their names.
+    const names=new Set([name,sample?.nameJa,sample?.nameEn].filter(Boolean).map(nameKey));
+    if(buyItems().some(item=>{
+      const route=shoppingRoute(item);
+      return (originalStore(item)===store||route.store===store||route.skippedStores.includes(store)) &&
+        [item.name,item.nameJa,item.nameEn].some(value=>value && names.has(nameKey(value)));
+    })){
+      AppToast.show({message:tr('alreadyNeeded')}); return;
+    }
+    data.items.push({id:uid(),name,category:'',store,status:'buy',regular:false,createdAt:Date.now()});
+    saveData();
+    // The history rows did not change; keep the existing button and keyboard focus.
+    renderMetrics(); renderOptions(); renderBuy();
+    AppToast.show({message:tr('added')});
+  }
+  function setItemState(id,status){
+    const item=data.items.find(i=>i.id===id);
+    if(!item)return;
+    item.status=status;
+    if(!needsShopping(item)) updateShoppingRoute(item,null);
+    saveData(); renderAll();
+  }
+  function purchaseItem(id){
+    const item=data.items.find(i=>i.id===id);
+    if(!item||!needsShopping(item)) return;
+    const before=clone(item), route=shoppingRoute(item);
+    if(route.skippedStores.includes(route.store)) return;
+    const history={id:uid(),itemId:item.id,name:displayName(item),store:route.store,at:Date.now()};
+    data.history.push(history);
+    updateShoppingRoute(item,null);
+    if(item.regular)item.status='stocked'; else data.items=data.items.filter(i=>i.id!==id);
+    saveData(); renderAll();
+    AppToast.show({message:tr('purchased'),actionLabel:tr('undo'),duration:5000,onAction:()=>{
+      data.history=data.history.filter(h=>h.id!==history.id);
+      const existing=data.items.find(i=>i.id===id);
+      if(existing)Object.assign(existing,before); else data.items.push(before);
+      updateShoppingRoute(before,route);
+      saveData();renderAll();AppToast.show({message:tr('undone')});
+    }});
+  }
   async function deleteHistoryEntry(id){ const entry=data.history.find(h=>h.id===id); if(!entry) return; if(!await AppConfirm.ask({message:tr('historyDeleteConfirm'),tone:'danger'})) return; const before=clone(entry); data.history=data.history.filter(h=>h.id!==id); saveData(); renderAll(); AppToast.show({message:tr('historyRemoved'),actionLabel:tr('undo'),duration:5000,onAction:()=>{data.history.push(before); saveData(); renderAll();}}); }
   function openItemDialog(item=null,{regularDefault=true}={}){ $('#editItemId').value=item?.id||''; $('#deleteItemButton').hidden=!item; $('#itemDialogTitle').textContent=item?tr('edit'):tr(regularDefault?'addRegular':'addItem'); $('#itemName').value=item?displayName(item):''; $('#itemCategory').value=item?.category||''; $('#itemStore').value=item?.store||data.settings.defaultStore||''; $('#itemState').value=item?.regular?(item.status||'stocked'):'low'; $('#itemRegular').value=item?(item.regular?'yes':'no'):(regularDefault?'yes':'no'); $('#itemDialog').showModal(); requestAnimationFrame(()=>$('#itemName').focus()); }
-  async function deleteItem(item){ if(!await AppConfirm.ask({message:tr('deleteConfirm',{name:displayName(item)}),tone:'danger'}))return; const before=clone(item); data.items=data.items.filter(i=>i.id!==item.id);saveData();renderAll();AppToast.show({message:tr('removed'),actionLabel:tr('undo'),duration:5000,onAction:()=>{data.items.push(before);saveData();renderAll();}}); }
+  async function deleteItem(item){ if(!await AppConfirm.ask({message:tr('deleteConfirm',{name:displayName(item)}),tone:'danger'}))return; const before=clone(item), route=shoppingRoute(item); updateShoppingRoute(item,null); data.items=data.items.filter(i=>i.id!==item.id);saveData();renderAll();AppToast.show({message:tr('removed'),actionLabel:tr('undo'),duration:5000,onAction:()=>{data.items.push(before);updateShoppingRoute(before,route);saveData();renderAll();}}); }
   function normalizedFilenameBase(){const input=$('#outputFilename');const fallback='restock-list-backup';const cleaned=input.value.trim().replace(/[\\/:*?"<>|\u0000-\u001f]/g,'-').replace(/\.+$/g,'').trim();let base=cleaned.replace(/\.json$/i,'')||fallback;if(/^(con|prn|aux|nul|com[1-9]|lpt[1-9])$/i.test(base))base=`${base}-file`;input.value=base;return base.slice(0,120);}
   function exportData(){const payload={schema:'restock-list-backup',version:1,exportedAt:new Date().toISOString(),data};const url=URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download=`${normalizedFilenameBase()}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(url),0);AppToast.show({message:tr('exported')});}
   async function importDataFile(file){
@@ -632,7 +816,7 @@ SOFTWARE.</pre>
       const parsed=JSON.parse(text);const next=parsed.data||parsed;
       if(!next||!Array.isArray(next.items)||!Array.isArray(next.history))throw new Error();
       previousData=data;previousFilter=buyStoreFilter;
-      data={items:next.items,history:next.history,settings:normalizeSettings(next.settings)};
+      data={items:next.items,history:next.history,settings:normalizeSettings(next.settings,next.items)};
       buyStoreFilter=null;
       // Render before saving so malformed records cannot commit a failed replacement.
       renderAll();saveData();$('#manageDialog').close();AppToast.show({message:tr('imported')});
@@ -708,6 +892,50 @@ ${url}`;if(navigator.share){try{await navigator.share({title:document.title,text
   async function inspectShareHash(){const m=location.hash.match(/^#list=(.+)$/);if(!m)return;try{sharedPayload=await decodeShare(m[1]);$('#sharedListBanner').classList.add('is-visible');$('#sharedListSummary').textContent=tr('sharedSummary',{n:sharedPayload.items.length});}catch{}}
   function importShared(){if(!sharedPayload)return;for(const incoming of sharedPayload.items){const match=data.items.find(i=>i.name===incoming.name||i.nameJa===incoming.name||i.nameEn===incoming.name||displayName(i)===incoming.name);if(match){if(match.regular)match.status='low';else match.status='buy';continue;}data.items.push({id:uid(),name:incoming.name,category:incoming.category||'',store:incoming.store||'',status:'buy',regular:false,createdAt:Date.now()});}saveData();renderAll();sharedPayload=null;$('#sharedListBanner').classList.remove('is-visible');history.replaceState(null,'',location.href.split('#')[0]);AppToast.show({message:tr('sharedImported')});}
 
+  function buyActionFor(id,action){
+    return $$('#buyList [data-item-id]').find(row=>row.dataset.itemId===id)?.querySelector(`[data-action="${action}"]`);
+  }
+  function focusShoppingItem(id){
+    (buyActionFor(id,'purchase')||($('#skippedDetails').hidden?$('#buyStoreFilter'):$('#skippedSummary'))).focus({preventScroll:true});
+  }
+  let skipToastRevision=null;
+  function skipAtCurrentStore(item){
+    const route=shoppingRoute(item);
+    if(!route.store || route.skippedStores.includes(route.store)) return;
+    const focused=document.activeElement===buyActionFor(item.id,'skip-at-store');
+    const checks=$$('#buyList .purchase-check');
+    const index=checks.indexOf(buyActionFor(item.id,'purchase'));
+    const skippedRoute={...route,skippedStores:[...route.skippedStores,route.store]};
+    updateShoppingRoute(item,skippedRoute);
+    saveData(); renderBuy();
+    if(focused){
+      const next=$$('#buyList .purchase-check');
+      (next[Math.min(index,next.length-1)]||$('#skippedSummary')).focus({preventScroll:true});
+    }
+    // The section already offers Restore when open; don't overlay its controls with a toast.
+    if($('#skippedDetails').open) return;
+    AppToast.show({message:tr('skippedToast'),actionLabel:tr('undo'),duration:5000,onAction:()=>{
+      if(!data.items.includes(item) || !needsShopping(item) || shoppingRoute(item)!==skippedRoute) return;
+      updateShoppingRoute(item,route); saveData(); renderBuy(); focusShoppingItem(item.id);
+      AppToast.show({message:tr('undone')});
+    }});
+    skipToastRevision=AppToast.revision();
+  }
+  function restoreAtStore(item,store){
+    const route=shoppingRoute(item);
+    if(!route.skippedStores.includes(store)) return;
+    updateShoppingRoute(item,{...route,store,skippedStores:route.skippedStores.filter(mark=>mark!==store)});
+    saveData();renderBuy();focusShoppingItem(item.id);AppToast.show({message:tr('restoredToast')});
+  }
+  let alternateTarget=null;
+  function openShopElsewhere(item,store){
+    $('#alternativeStoreContext').textContent=`${displayName(item)} · ${shopLabel(store)}`;
+    $('#alternativeStores').innerHTML=shoppingStores().filter(value=>value!==store).map(value=>`<option value="${escapeHtml(value)}" label="${escapeHtml(shopLabel(value))}"></option>`).join('');
+    const input=$('#alternativeStore');
+    input.value=''; input.setCustomValidity('');
+    alternateTarget={item,store,dataset:data};
+    $('#shopElsewhereDialog').showModal();
+  }
   $('#quickAddName').addEventListener('input',()=>{selectedQuickSuggestion=null;renderQuickSuggestions();});
   $('#quickAddName').addEventListener('keydown',e=>{if(!quickSuggestionItems.length)return;if(e.key==='ArrowDown'){e.preventDefault();setQuickSuggestionActive(quickSuggestionIndex+1);}else if(e.key==='ArrowUp'){e.preventDefault();setQuickSuggestionActive(quickSuggestionIndex-1);}else if(e.key==='Enter'&&quickSuggestionIndex>=0){e.preventDefault();chooseQuickSuggestion(quickSuggestionIndex);}else if(e.key==='Escape'){closeQuickSuggestions();}});
   $('#quickNameSuggestions').addEventListener('mousedown',e=>{const option=e.target.closest('[data-quick-index]');if(!option)return;e.preventDefault();chooseQuickSuggestion(Number(option.dataset.quickIndex));});
@@ -719,14 +947,53 @@ ${url}`;if(navigator.share){try{await navigator.share({title:document.title,text
   $('#manageButton').onclick=()=>$('#manageDialog').showModal(); $('#closeManageButton').onclick=()=>$('#manageDialog').close();
   $('#openAddButton').onclick=()=>openItemDialog(null,{regularDefault:false}); $('#addRegularButton').onclick=()=>openItemDialog(null,{regularDefault:true}); $('#closeItemDialog').onclick=$('#cancelItemButton').onclick=()=>$('#itemDialog').close(); $('#deleteItemButton').onclick=async()=>{const item=data.items.find(i=>i.id===$('#editItemId').value); if(item){$('#itemDialog').close(); await deleteItem(item);}};
   $('#quickAddForm').addEventListener('submit',e=>{e.preventDefault();const name=$('#quickAddName').value.trim();if(!name)return;const selected=selectedQuickSuggestion&&selectedQuickSuggestion.label===name?selectedQuickSuggestion:null;if(selected?.kind==='regular'){const item=data.items.find(i=>i.id===selected.itemId);if(item)item.status='low';}else{data.items.push({id:uid(),name,category:selected?.kind==='dictionary'?(selected.entry.category||''):'',store:$('#quickAddStore').value||'',status:'buy',regular:false,createdAt:Date.now()});data.settings.defaultStore=$('#quickAddStore').value||data.settings.defaultStore;}$('#quickAddName').value='';selectedQuickSuggestion=null;closeQuickSuggestions();saveData();renderAll();AppToast.show({message:tr('added')});});
-  $('#itemForm').addEventListener('submit',e=>{e.preventDefault();const id=$('#editItemId').value;const name=$('#itemName').value.trim();if(!name)return;const regular=$('#itemRegular').value==='yes';const existing=data.items.find(i=>i.id===id);if(existing){existing.name=name;existing.nameJa=undefined;existing.nameEn=undefined;existing.category=$('#itemCategory').value.trim();existing.store=$('#itemStore').value.trim();existing.regular=regular;existing.status=regular?$('#itemState').value:'buy';}else{data.items.push({id:uid(),name,category:$('#itemCategory').value.trim(),store:$('#itemStore').value.trim(),regular,status:regular?$('#itemState').value:'buy',createdAt:Date.now()});}data.settings.defaultStore=$('#itemStore').value.trim()||data.settings.defaultStore;saveData();renderAll();$('#itemDialog').close();AppToast.show({message:tr(existing?'updated':'added')});});
+  $('#itemForm').addEventListener('submit',e=>{e.preventDefault();const id=$('#editItemId').value;const name=$('#itemName').value.trim();if(!name)return;const regular=$('#itemRegular').value==='yes';const existing=data.items.find(i=>i.id===id);if(existing){const priorStore=originalStore(existing);existing.name=name;existing.nameJa=undefined;existing.nameEn=undefined;existing.category=$('#itemCategory').value.trim();existing.store=$('#itemStore').value.trim();existing.regular=regular;existing.status=regular?$('#itemState').value:'buy';if(priorStore!==originalStore(existing)||!needsShopping(existing))updateShoppingRoute(existing,null);}else{data.items.push({id:uid(),name,category:$('#itemCategory').value.trim(),store:$('#itemStore').value.trim(),regular,status:regular?$('#itemState').value:'buy',createdAt:Date.now()});}data.settings.defaultStore=$('#itemStore').value.trim()||data.settings.defaultStore;saveData();renderAll();$('#itemDialog').close();AppToast.show({message:tr(existing?'updated':'added')});});
   $('#buyStoreFilter').addEventListener('change',e=>{buyStoreFilter=e.target.value==='all'?null:JSON.parse(e.target.value);renderBuy();});
   $('#buyList').addEventListener('click',e=>{if(e.target.closest('[data-action="show-all-stores"]')){buyStoreFilter=null;renderBuy();$('#buyStoreFilter').focus();return;}const row=e.target.closest('[data-item-id]');if(!row)return;const id=row.dataset.itemId;const action=e.target.closest('[data-action]')?.dataset.action;if(action==='purchase'){
     const checks=$$('#buyList .purchase-check');
     const index=checks.indexOf(document.activeElement);
     purchaseItem(id);
     if(index!==-1){const next=$$('#buyList .purchase-check');(next[Math.min(index,next.length-1)]||$('#buyStoreFilter')).focus({preventScroll:true});}
-  }if(action==='edit')openItemDialog(data.items.find(i=>i.id===id),{regularDefault:false});});
+  }
+    const item=data.items.find(i=>i.id===id);
+    if(!item) return;
+    if(action==='skip-at-store')skipAtCurrentStore(item);
+    if(action==='edit')openItemDialog(item,{regularDefault:false});
+  });
+  $('#skippedDetails').addEventListener('toggle',e=>{
+    if(e.target.open && AppToast.revision()===skipToastRevision) AppToast.dismiss();
+  });
+  $('#skippedList').addEventListener('click',e=>{
+    const button=e.target.closest('[data-action]'), row=button?.closest('[data-item-id]');
+    if(!row) return;
+    const item=buyItems().find(i=>i.id===row.dataset.itemId), store=row.dataset.store;
+    if(!item || !shoppingRoute(item).skippedStores.includes(store)) return;
+    if(button.dataset.action==='restore-to-buy')restoreAtStore(item,store);
+    if(button.dataset.action==='shop-elsewhere')openShopElsewhere(item,store);
+  });
+  const closeShopElsewhere=()=>$('#shopElsewhereDialog').close();
+  $('#closeShopElsewhere').onclick=$('#cancelShopElsewhere').onclick=closeShopElsewhere;
+  $('#alternativeStore').addEventListener('input',e=>e.target.setCustomValidity(''));
+  $('#shopElsewhereForm').addEventListener('submit',e=>{
+    e.preventDefault();
+    const target=alternateTarget;
+    if(!target || target.dataset!==data || !data.items.includes(target.item) || !needsShopping(target.item)){
+      closeShopElsewhere(); return;
+    }
+    const {item,store}=target, route=shoppingRoute(item), input=$('#alternativeStore');
+    if(!route.skippedStores.includes(store)){closeShopElsewhere();return;}
+    const destination=input.value.trim();
+    if(!destination || destination===store){
+      input.setCustomValidity(tr('differentStore')); input.reportValidity(); return;
+    }
+    updateShoppingRoute(item,{...route,store:destination,skippedStores:route.skippedStores.filter(mark=>mark!==destination)});
+    closeShopElsewhere(); saveData(); renderBuy(); focusShoppingItem(item.id);
+    const message=tr('movedToast',{store:shopLabel(destination)});
+    if(storeMatchesFilter(destination)){AppToast.show({message});return;}
+    AppToast.show({message,actionLabel:tr('showDestination'),duration:5000,onAction:()=>{
+      buyStoreFilter=destination; renderBuy(); focusShoppingItem(item.id);
+    }});
+  });
   $('#regularList').addEventListener('click',e=>{const row=e.target.closest('[data-item-id]');if(!row)return;const id=row.dataset.itemId;const item=data.items.find(i=>i.id===id);const target=e.target.closest('[data-action]');if(!target)return;if(target.dataset.action==='state'){
     const focused=target===document.activeElement, state=target.dataset.state;
     setItemState(id,state);
@@ -735,7 +1002,12 @@ ${url}`;if(navigator.share){try{await navigator.share({title:document.title,text
   $('#statusFilters').addEventListener('click',e=>{const b=e.target.closest('[data-filter]');if(!b)return;regularFilter=b.dataset.filter;$$('#statusFilters .filter-button').forEach(x=>{x.classList.toggle('is-active',x===b);x.setAttribute('aria-pressed',x===b);});renderRegular();});
   $('#copyVisibleButton').onclick=copyVisibleList;
   $('#shareButton').onclick=shareCurrent; $('#dismissSharedButton').onclick=()=>{$('#sharedListBanner').classList.remove('is-visible');sharedPayload=null;}; $('#importSharedButton').onclick=importShared;
-  $('#historyList').addEventListener('click',e=>{const button=e.target.closest('[data-action="delete-history"]'); if(!button) return; const row=button.closest('[data-history-id]'); if(row) deleteHistoryEntry(row.dataset.historyId);});
+  $('#historyList').addEventListener('click',e=>{
+    const button=e.target.closest('[data-action]'), row=button?.closest('[data-history-id]');
+    if(!row) return;
+    if(button.dataset.action==='delete-history')deleteHistoryEntry(row.dataset.historyId);
+    if(button.dataset.action==='readd-purchase')readdPurchase(row.dataset.historyId);
+  });
   $('#clearHistoryButton').onclick=async()=>{if(!data.history.length)return;if(await AppConfirm.ask({message:tr('clearHistoryConfirm'),tone:'danger'})){data.history=[];saveData();renderAll();}};
   $('#exportButton').onclick=exportData; $('#outputFilename').addEventListener('blur',normalizedFilenameBase); $('#importFile').addEventListener('change',e=>{const f=e.target.files?.[0];if(f)importDataFile(f);e.target.value='';});
   $('#clearSampleTopButton').onclick=async()=>{
@@ -745,14 +1017,15 @@ ${url}`;if(navigator.share){try{await navigator.share({title:document.title,text
     // Fixed seed IDs alone are not provenance. Keep edited or incomplete records;
     // relative seed timestamps change on reload, so compare the exact seed content.
     const matchesSeed=(row,seeds,fields,timeKey)=>Number.isFinite(row[timeKey])&&seeds.some(seed=>Object.keys(row).every(key=>Object.prototype.hasOwnProperty.call(seed,key))&&fields.every(key=>row[key]===seed[key]));
-    data.items=data.items.filter(row=>!matchesSeed(row,sampleData.items,['id','name','nameJa','nameEn','category','store','regular','status'],'createdAt'));
+    const routedIds=new Set(data.settings.shoppingRoutes.map(route=>route.itemId));
+    data.items=data.items.filter(row=>routedIds.has(row.id)||!matchesSeed(row,sampleData.items,['id','name','nameJa','nameEn','category','store','regular','status'],'createdAt'));
     data.history=data.history.filter(row=>!matchesSeed(row,sampleData.history,['id','itemId','name','store'],'at'));
     buyStoreFilter=null;
-    data.settings=normalizeSettings({...data.settings,sampleDataVisible:false});
+    data.settings=normalizeSettings({...data.settings,sampleDataVisible:false},data.items);
     saveData();renderAll();AppToast.show({message:tr('sampleCleared')});
   };
   $('#resetButton').onclick=async()=>{if(await AppConfirm.ask({message:tr('resetConfirm'),tone:'danger'})){data={items:clone(sampleData.items),history:clone(sampleData.history),settings:normalizeSettings(sampleData.settings)};buyStoreFilter=null;saveData();renderAll();$('#manageDialog').close();}};
-  [$('#helpDialog'),$('#manageDialog'),$('#itemDialog')].forEach(dialog=>dialog.addEventListener('click',e=>{if(e.target!==dialog||!e.detail)return;const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();}));
+  [$('#helpDialog'),$('#manageDialog'),$('#itemDialog'),$('#shopElsewhereDialog')].forEach(dialog=>dialog.addEventListener('click',e=>{if(e.target!==dialog||!e.detail)return;const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();}));
   $('#footerVersion').textContent='v'+APP_CONFIG.version;
   $('#buildVersion').textContent=APP_CONFIG.version;
   const built=new Date(BUILD_MANIFEST.generatedAtUtc||'');

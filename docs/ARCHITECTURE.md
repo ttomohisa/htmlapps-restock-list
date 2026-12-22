@@ -82,6 +82,12 @@ The default Content Security Policy blocks all network connections with `connect
 
 Static scanning is a guardrail, not a proof. Browser developer tools should still be used to verify that the generated app makes no unexpected request.
 
+## Shopping views and persistence
+
+The app keeps the household item's original store and stock status separate from a shopping trip's temporary store and skip marks. The route lives in optional `settings.shoppingRoutes` in the same local dataset and JSON backup (version 1); old backups without it still load. The selected store filter is just page state and isn't written to the backup.
+
+The active shopping view and plain-text copy use the current destination. A share link uses all needed items with their original store, including skipped items, but never serializes the route or skip information. Checking off a purchase records the actual shopping store and clears the item's route; Undo restores both the item and its pending route. **Buy again** starts from the saved purchase name/store and creates a one-off without reusing mutable item details.
+
 ## Large applications
 
 Keep source in one HTML while it remains understandable. When an app grows substantially, development files may be split under `src/` and assembled by the build script. Preserve these properties:
