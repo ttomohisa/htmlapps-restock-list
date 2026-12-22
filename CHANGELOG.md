@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.1.0
+
+- Start with the shopping list rather than an introductory Hero. On wide screens, regulars sit alongside shopping and history; on phones, the existing three tabs remain. Keep the desktop privacy badge in its original position.
+- Match the Browser Kitty header, language/help controls and desktop footer. Help ends with the version, offline MIT license and actual UTC build time. The Japanese title follows the Browser Kitty catalogue: 買い足しリスト.
+- Improve narrow-screen tap targets, wrapping item names and store-filter layout. Keep keyboard focus after stock/purchase actions and expose the selected stock state, filter and active item suggestion to assistive technology.
+- Mark an item unavailable at its current store without checking it off. Restore it or try another store for this trip while keeping its regular store. Record where it was purchased and keep pending store changes in local backups.
+- Add **Buy again** (**もう一度買う**) in purchase history to add a one-off without creating a duplicate for the same item and store or writing another history entry before purchase.
+- Replace the text share button with a labeled icon. Shared links still contain all needed items at their original stores; the visible-list copy only includes items available to check off in the current view.
+- Preserve the existing local storage keys, JSON backups, share-link formats and both standalone HTML variants. No runtime dependencies added.
+
 ## 1.0.2
 
 - Lock background page scrolling while native modal dialogs are open, preserving inner scrolling and native close behavior. Add root/body modal-state regressions and bilingual Help guidance.

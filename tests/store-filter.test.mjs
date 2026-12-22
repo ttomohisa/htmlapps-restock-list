@@ -40,11 +40,11 @@ test('store selection survives language switches, rerenders, and tab changes', (
   assert.deepEqual(a.rows(), ['one']); assert.equal(a.node('#buyStoreFilter').value, '"スーパー"');
 });
 test('filtered sharing clearly includes the whole shopping list', async () => {
-  const a = app(); a.select('Market'); assert.equal(a.node('#shareButton').textContent, 'Share all stores'); assert.equal(a.node('#buyFilterHint').hidden, false);
+  const a = app(); a.select('Market'); assert.equal(a.node('#shareButton').getAttribute('aria-label'), 'Share all stores'); assert.equal(a.node('#shareButton').title, 'Share all stores'); assert.equal(a.node('#buyFilterHint').hidden, false);
   await a.shareCurrent(); const decoded = await a.decodeShare(a.shared().split('#list=')[1]); assert.equal(decoded.items.length, 4); assert.ok(decoded.items.some(i => i.store === 'Drugstore'));
 });
 test('a selected empty store can still share other stores', async () => { const a = app(); a.select('Quiet'); assert.deepEqual(a.rows(), []); await a.shareCurrent(); assert.ok(a.shared().includes('#list=')); });
-test('returning to all stores restores rows and normal share labeling', () => { const a = app(); a.select('Market'); a.select(null); assert.equal(a.rows().length, 4); assert.equal(a.node('#shareButton').textContent, 'Share link'); assert.equal(a.node('#buyFilterHint').hidden, true); });
+test('returning to all stores restores rows and normal share labeling', () => { const a = app(); a.select('Market'); a.select(null); assert.equal(a.rows().length, 4); assert.equal(a.node('#shareButton').getAttribute('aria-label'), 'Share link'); assert.equal(a.node('#shareButton').title, 'Share link'); assert.equal(a.node('#buyFilterHint').hidden, true); });
 test('entirely empty list has the global empty state in All stores', () => { const a = app([]); assert.deepEqual(a.rows(), []); assert.match(a.node('#buyList').innerHTML, /Nothing to buy/); assert.doesNotMatch(a.node('#buyList').innerHTML, /show-all-stores/); });
 test('filter selection is not persisted or included in backup data', () => { const a = app(); a.select('Market'); a.setItemState('drug', 'low'); assert.equal(a.saved.size, 2); assert.equal(a.saved.get('restock-list:data').includes('buyStoreFilter'), false); assert.equal(app().rows().length, 4); });
 test('backup replacement resets filter but invalid import preserves it', async () => { const a = app(); a.select('Market'); await a.importDataFile({ text: async () => 'invalid' }); assert.deepEqual(a.rows(), ['market', 'once']); await a.importDataFile({ text: async () => JSON.stringify({ items: [item('new', 'New store')], history: [] }) }); assert.deepEqual(a.rows(), ['new']); assert.equal(a.node('#buyStoreFilter').value, 'all'); });
