@@ -56,7 +56,7 @@ for (const language of ['ja', 'en']) test(`Help remains localized and opens/clos
   assert.equal(a.node('#closeHelpButton').getAttribute('aria-label'), language === 'ja' ? '閉じる' : 'Close');
   a.node('#helpButton').onclick(); assert.equal(a.node('#helpDialog').open, true);
   a.node('#closeHelpButton').onclick(); assert.equal(a.node('#helpDialog').open, false);
-  assert.match(html, /<dialog id="helpDialog" aria-labelledby="helpDialogTitle">/);
+  assert.match(html, /<dialog id="helpDialog" aria-labelledby="helpDialogTitle" data-bk-panel="help">/);
 });
 
 test('older delayed import cannot replace a newer completed backup or close its reopened dialog', async () => {
