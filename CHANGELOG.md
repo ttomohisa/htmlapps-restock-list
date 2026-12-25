@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Place the version and app license in the desktop footer. Make version details, source and the license available offline in Help on phones and desktops.
+- Add a version-only copy action with a manual fallback when clipboard access is denied.
+
 ## 1.1.0
 
 - Start with the shopping list rather than an introductory Hero. On wide screens, regulars sit alongside shopping and history; on phones, the existing three tabs remain. Keep the desktop privacy badge in its original position.
