@@ -189,3 +189,7 @@ The upper-right help dialog explains:
 ## v1.1.1 — Interaction requirements
 
 Darken low-stock labels on the pale yellow background.
+
+## v1.1.2 — Interaction requirements
+
+If a change cannot be saved, retry or export a JSON backup. A failed backup import keeps your existing list and store filter.

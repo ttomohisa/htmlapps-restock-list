@@ -179,3 +179,7 @@ In Help, open **About this app** for the version, UTC build time, full app licen
 ## v1.1.1
 
 Darken low-stock labels on the pale yellow background.
+
+## v1.1.2
+
+If a change cannot be saved, retry or export a JSON backup. A failed backup import keeps your existing list and store filter.
