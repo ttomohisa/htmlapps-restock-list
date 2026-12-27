@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.3 - 2026-12-28
+
+- If another tab changed the list, a warning prevents overwriting those changes and lets you download the current draft as JSON.
+
 ## 1.1.2 - 2026-12-27
 
 - If a change cannot be saved, retry or export a JSON backup. A failed backup import keeps your existing list and store filter.

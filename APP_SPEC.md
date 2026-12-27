@@ -193,3 +193,7 @@ Darken low-stock labels on the pale yellow background.
 ## v1.1.2 — Interaction requirements
 
 If a change cannot be saved, retry or export a JSON backup. A failed backup import keeps your existing list and store filter.
+
+## v1.1.3 — Interaction requirements
+
+If another tab changed the list, a warning prevents overwriting those changes and lets you download the current draft as JSON.
